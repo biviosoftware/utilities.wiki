@@ -1,6 +1,3 @@
-Installing Python3
----
-
 As root:
 
 ```
