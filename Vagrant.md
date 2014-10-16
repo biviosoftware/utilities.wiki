@@ -25,11 +25,16 @@ reload the guest additions on the VM.  Here's what you do:
 * service docker start
 * docker pull centos:centos6
 * Do wget from centos6-post.sh
-* 
+* Create Dockerfile
 ```
 cat > Dockerfile << 'EOF'
 FROM centos:centos6
 MAINTAINER Bivio Software <software@bivio.biz>
 ADD . /cfg
 RUN sh /cfg/centos6-post.sh
+EOF
 ```
+* docker build . > err 2>&1 &
+* tail -f err
+
+
