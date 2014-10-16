@@ -14,7 +14,7 @@ service docker start
 
 ```
 docker pull centos:centos6
-# wget <url>centos6-post.sh
+wget <repo>centos6-post.sh
 perl -pi -e 's/^reboot//g' centos6-post.sh
 cat > Dockerfile << 'EOF'
 FROM centos:centos6
@@ -25,16 +25,16 @@ RUN sh /cfg/centos6-post.sh
 EOF
 docker build --tag=bivio:centos6 . > err 2>&1&
 tail -f err
-tar="bivio-centos6-HEAD-$(date +%Y%m%d_%H%M%S).tar"
+tar="bivio-centos6.docker"
 docker save bivio:centos6 > $tar
-# Upload to source repository and link to HEAD
+scp $tar <repo>:/var/bdev
 rm $tar
 ```
 
 ### Running bivio:centos6
 ```
-bivio release download_file bivio-centos6-HEAD.tar
-docker load < bivio-centos6-HEAD.tar
-rm bivio-centos6-HEAD.tar
+scp <repo>:/var/bdev/bivio-centos6.docker
+docker load < bivio-centos6.docker
+rm bivio-centos6.docker
 docker run -t -i bivio:centos6 /bin/bash
 ```
