@@ -1,10 +1,10 @@
 ### Install Docker
 
-Visit [[http://mirror.sfo12.us.leaseweb.net/epel/6/i386/repoview/epel-release.html]]
+Visit [[http://download.fedoraproject.org/pub/epel/6/i386/repoview/epel-release.html]]
 and get link for epel-release-*.rpm
 
 ```
-rpm -U http://mirror.sfo12.us.leaseweb.net/epel/6/i386/epel-release-6-8.noarch.rpm
+rpm -U http://dl.fedoraproject.org/pub/epel/6/i386/epel-release-6-8.noarch.rpm
 yum -y install docker-io
 chkconfig --add docker
 service docker start
