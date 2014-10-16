@@ -1,3 +1,3 @@
-* [[Installing-Python3]]
-* [[Vagrant]]
 * [[Docker]]
+* [[Python3]]
+* [[Vagrant]]
