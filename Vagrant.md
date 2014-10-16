@@ -25,6 +25,7 @@ reload the guest additions on the VM.  Here's what you do:
 * service docker start
 * docker pull centos:centos6
 * Do wget from centos6-post.sh
+* perl -pi -e 's/^reboot//g' centos6-post.sh
 * Create Dockerfile
 ```
 cat > Dockerfile << 'EOF'
