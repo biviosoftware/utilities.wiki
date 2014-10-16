@@ -31,10 +31,11 @@ cat > Dockerfile << 'EOF'
 FROM centos:centos6
 MAINTAINER Bivio Software <software@bivio.biz>
 ADD . /cfg
+RUN yum -y install wget screen
 RUN sh /cfg/centos6-post.sh
 EOF
 ```
-* docker build . > err 2>&1 &
+* docker build --tag=bivio:centos6 . > err 2>&1&
 * tail -f err
 
 
