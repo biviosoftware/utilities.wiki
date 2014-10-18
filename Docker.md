@@ -36,5 +36,5 @@ rm $tar
 scp <repo>:/var/bdev/bivio-centos6.docker
 docker load < bivio-centos6.docker
 rm bivio-centos6.docker
-docker run -t -i bivio:centos6 /bin/bash
+docker run -i -t -v /home/vagrant:/vagrant bivio:centos6 /bin/bash
 ```
