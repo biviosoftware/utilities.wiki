@@ -1,4 +1,4 @@
-### yum update
+### yum update zfs/kernel
 
 One of the big problems with yum update is that zfs doesn't load after the update.  It's been difficult
 to figure out exactly what's causing the problems, but it seems to be related to old kernels.  Before
@@ -32,4 +32,11 @@ There's also discussion here https://groups.google.com/a/zfsonlinux.org/forum/#!
 
 ```
 ln -s /usr/lib/dkms /usr/lib
+```
+
+If you see that the links in `/lib/modules/*/weak-updates/*` don't exist, then you'll need to
+
+```
+yum remove zfs zfs-dkms spl spl-dkms dkms
+yum install zfs
 ```
