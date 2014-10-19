@@ -15,6 +15,7 @@ After the reboot, be sure the zfs mounts are there:
 df
 ```
 
+Look at https://github.com/zfsonlinux/zfs/issues/1155 for another way to rebuild dkms/zfs.
 If they aren't there, then you can probably recover by updating the kernel again, because
 the /var partition is on ext3 so the rpm/yum dbs are "out of date" with respect to the 
 actual kernel.
