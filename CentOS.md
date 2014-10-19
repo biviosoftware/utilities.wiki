@@ -52,6 +52,16 @@ dkms add -m spl -v $v
 dkms add -m zfs -v $v
 dkms install -m spl -v $v
 dkms install -m zfs -v $v
+dkms status
 ```
 
 Also, look in `/var/lib/dkms/{zfs,spl}/` for old versions.  There should only be one.  
+
+You may also need to import the pool explicitly
+
+```
+zpool status
+No pools available
+zpool import -f zp1
+```
+
