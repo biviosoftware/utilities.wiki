@@ -15,6 +15,12 @@ After the reboot, be sure the zfs mounts are there:
 df
 ```
 
+If they are there, then
+
+```
+bivio release install_host_stream  # alias bihs
+```
+
 If they aren't there, then you can probably recover by updating the kernel again, because
 the /var partition is on ext3 so the rpm/yum dbs are "out of date" with respect to the 
 actual kernel.
