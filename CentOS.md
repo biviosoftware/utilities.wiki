@@ -37,6 +37,9 @@ ln -s /usr/lib/dkms /usr/lib
 If you see that the links in `/lib/modules/*/weak-updates/*` don't exist, then you'll need to
 
 ```
+find /lib/modules -type l ! -readable 
+# verify
+find /lib/modules -type l ! -readable -exec rm {} \;
 yum remove zfs zfs-dkms spl spl-dkms dkms
 yum install zfs
 ```
