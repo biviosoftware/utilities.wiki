@@ -17,6 +17,9 @@ find /lib/modules -type l ! -readable
 # Verify
 find /lib/modules -type l ! -readable -exec rm {} \;
 yum remove zfs zfs-dkms spl spl-dkms dkms
+rm -rf /etc/dkms
+rm -rf /var/lib/dkms
+rm /lib/modules/*/extra/*
 yum install zfs
 ```
 
@@ -39,10 +42,16 @@ If they aren't there, then you can probably recover by updating the kernel again
 the /var partition is on ext3 so the rpm/yum dbs are "out of date" with respect to the 
 actual kernel.
 
-Look at https://github.com/zfsonlinux/zfs/issues/1155 for another way to rebuild dkms/zfs.
-
-There's also discussion here https://groups.google.com/a/zfsonlinux.org/forum/#!msg/zfs-discuss/IPYTeLMLuC4/mziz7T1i0wkJ about linking /usr/lib/dkms:
+Look at https://github.com/zfsonlinux/zfs/issues/1155 for another way to rebuild dkms/zfs:
 
 ```
-ln -s /usr/lib/dkms /usr/lib
+v=0.6.3
+dkms remove -m zfs -v $v --all
+dkms remove -m spl -v $v --all
+dkms add -m spl -v $v
+dkms add -m zfs -v $v
+dkms install -m spl -v $v
+dkms install -m zfs -v $v
 ```
+
+Also, look in `/var/lib/dkms/{zfs,spl}/` for old versions.  There should only be one.  
