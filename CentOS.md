@@ -27,3 +27,5 @@ the /var partition is on ext3 so the rpm/yum dbs are "out of date" with respect 
 actual kernel.
 
 Look at https://github.com/zfsonlinux/zfs/issues/1155 for another way to rebuild dkms/zfs.
+
+There's also discussion here https://groups.google.com/a/zfsonlinux.org/forum/#!msg/zfs-discuss/IPYTeLMLuC4/mziz7T1i0wkJ about linking /usr/lib/dkms.
