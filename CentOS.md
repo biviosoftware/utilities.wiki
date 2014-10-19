@@ -10,6 +10,19 @@ uname -a
 yum remove kernel-devel-2.6.32-431.20.3.el6.x86_64 kernel-2.6.32-431.20.3.el6.x86_64
 ```
 
+Verify that there are no dead links:
+
+```
+find /lib/modules -type l ! -readable 
+# Verify
+find /lib/modules -type l ! -readable -exec rm {} \;
+yum remove zfs zfs-dkms spl spl-dkms dkms
+yum install zfs
+```
+
+If there are, remove them.  Reinstall zfs:
+
+
 After the reboot, be sure the zfs mounts are there:
 
 ```
@@ -32,14 +45,4 @@ There's also discussion here https://groups.google.com/a/zfsonlinux.org/forum/#!
 
 ```
 ln -s /usr/lib/dkms /usr/lib
-```
-
-If you see that the links in `/lib/modules/*/weak-updates/*` don't exist, then you'll need to
-
-```
-find /lib/modules -type l ! -readable 
-# verify
-find /lib/modules -type l ! -readable -exec rm {} \;
-yum remove zfs zfs-dkms spl spl-dkms dkms
-yum install zfs
 ```
