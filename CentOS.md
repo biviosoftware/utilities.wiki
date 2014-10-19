@@ -1,0 +1,20 @@
+### yum update
+
+One of the big problems with yum update is that zfs doesn't load after the update.  It's been difficult
+to figure out exactly what's causing the problems, but it seems to be related to old kernels.  Before
+an update, therefore, remove all kernels:
+
+```
+rpm -qa | grep ^kernel
+yum remove kernel-devel-2.6.32-431.20.3.el6.x86_64 kernel-2.6.32-431.20.3.el6.x86_64
+```
+
+After the reboot, be sure the zfs mounts are there:
+
+```
+df
+```
+
+If they aren't there, then you can probably recover by updating the kernel again, because
+the /var partition is on ext3 so the rpm/yum dbs are "out of date" with respect to the 
+actual kernel.
