@@ -2,10 +2,11 @@
 
 One of the big problems with yum update is that zfs doesn't load after the update.  It's been difficult
 to figure out exactly what's causing the problems, but it seems to be related to old kernels.  Before
-an update, therefore, remove all kernels:
+an update, therefore, remove all kernels below the running kernel:
 
 ```
 rpm -qa | grep ^kernel
+uname -a
 yum remove kernel-devel-2.6.32-431.20.3.el6.x86_64 kernel-2.6.32-431.20.3.el6.x86_64
 ```
 
