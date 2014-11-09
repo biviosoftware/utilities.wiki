@@ -3,8 +3,11 @@
 You might get the error message you can't load "guest additions".  vboxvfs isn't loading so you need to
 reload the guest additions on the VM.  Here's what you do:
 
-* vboxwebsrv --version
-* Find your version in http://download.virtualbox.org/virtualbox/
+On your mac:
+
+```
+vboxwebsrv --version
+Find your version in http://download.virtualbox.org/virtualbox/
 * Get the link to VBoxGuestAdditions_*.iso
 * vagrant ssh
 * sudo su -
