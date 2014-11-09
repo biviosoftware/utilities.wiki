@@ -7,17 +7,21 @@ On your mac:
 
 ```
 vboxwebsrv --version
-Find your version in http://download.virtualbox.org/virtualbox/
-* Get the link to VBoxGuestAdditions_*.iso
-* vagrant ssh
-* sudo su -
-* wget http://download.virtualbox.org/virtualbox/4.3.18/VBoxGuestAdditions_4.3.18.iso
-* mount -t iso9660 -o loop VBoxGuestAdditions_4.3.18.iso /mnt
-* cd /mnt
-* sh VBoxLinuxAdditions.run
-* exit
-* exit
-* vagrant reload
+```
 
+Find your version in http://download.virtualbox.org/virtualbox/.
+Get the link to VBoxGuestAdditions_*.iso
+
+```
+vagrant ssh
+sudo su -
+wget http://download.virtualbox.org/virtualbox/4.3.18/VBoxGuestAdditions_4.3.18.iso
+mount -t iso9660 -o loop VBoxGuestAdditions_4.3.18.iso /mnt
+cd /mnt
+sh VBoxLinuxAdditions.run
+exit
+exit
+vagrant reload
+```
 
 
