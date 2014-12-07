@@ -37,4 +37,27 @@ git reset --patch
 
 With git reset --patch you can be even more specific, interactively selecting portions of your staged changes to unstage; it is the reverse of git add -p. See “Discarding Any Number of Commits” for other options.
 
-Run git stash --keep-index. This saves and undoes your outstanding, unstaged changes while leaving your staged changes in the index alone, resetting your working tree to match the index.
+1. Use git add (with various options) to stage a subset of your changes.
+2. Run git stash --keep-index. This saves and undoes your outstanding, unstaged changes while leaving your staged changes in the index alone, resetting your working tree to match the index.
+3. Examine this working tree state to make sure your selection of changes makes sense; build and test your software, for example.
+4. Run git commit.
+5. Now, use git stash pop to restore your remaining unstaged changes, and go back to step 1. Continue this process until you’ve committed all your changes, as confirmed by git status reporting “nothing to commit, working directory clean.”
+
+
+git log --graph --oneline
+```
+*   f4dcb5b Merge remote branch 'origin/xyz' into xyz
+|\
+| *   2bc662f Merge remote branch 'origin/xyz' into xyz
+| |\
+| | * dfdac18 a new file
+* | | f9d4689 a new file
+|/ /
+* | 7d482cf remove
+* | 158f30e merge conflict
+* | 3ddd434 cause conflict with xyz
+|/
+* 30f4b62 cleanup
+* de74c31 fixed merge xyz to master
+* 8224c26 fixed merge xyz to master
+```
