@@ -14,6 +14,7 @@ $ git push origin --delete fix
 If there are conflicts, you'll need to do more work:
 
 ```
+
 $ git checkout xyz
 $ git checkout master
 $ git merge xyz master
@@ -61,3 +62,5 @@ git log --graph --oneline
 * de74c31 fixed merge xyz to master
 * 8224c26 fixed merge xyz to master
 ```
+
+git config --global branch.autosetuprebase always
