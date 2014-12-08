@@ -64,3 +64,8 @@ git log --graph --oneline
 ```
 
 git config --global branch.autosetuprebase always
+
+http://documentup.com/skwp/git-workflows-book
+http://chimera.labs.oreilly.com/books/1230000000561/index.html
+http://scottchacon.com/2011/08/31/github-flow.html
+http://git-scm.com/book/en/v2
