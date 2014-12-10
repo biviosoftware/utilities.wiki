@@ -1,4 +1,12 @@
-## Merging a branch into master
+### Latest git on CentOS
+
+```
+rpm -U http://pkgs.repoforge.org/rpmforge-release/rpmforge-release-0.5.3-1.el6.rf.x86_64.rpm
+perl -pi.bak -e '!$first && s/(?<=enabled = )0/1/ && $first++' /etc/yum.repos.d/rpmforge.repo
+yum install -y git
+```
+
+### Merging a branch into master
 
 Branch `xyz` needs to be merged into the `master`, and there are no conflicts, that is, `xyz` is ahead of `master` and not "behind":
 
