@@ -4,10 +4,20 @@
 vboxmanage showvminfo 'Win 8.1'
 ```
 
+
 ### VirtualBox setup private network
 
+List the interfaces:
+
+```
+VBoxManage list hostonlyifs
 ```
 
+Create the host-only interface:
+$ vboxmanage hostonlyif create
+0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
+Interface 'vboxnet5' was successfully created
+````
 
 ### Fixing VirtualBox Guest Additions
 
