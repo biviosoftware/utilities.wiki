@@ -28,7 +28,7 @@ vboxmanage hostonlyif ipconfig vboxnet5 --ip 10.10.10.1
 Setup the network adapter (can be nic1, which is eth0 on Linux):
 
 ```
-vboxmanage modifyvm my_vm --hostonlyadapter1 vboxnet5
+vboxmanage modifyvm my_vm --hostonlyadapter1 vboxnet5  
 vboxmanage modifyvm my_vm --nic1 hostonly
 ```
 
