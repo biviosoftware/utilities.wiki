@@ -4,13 +4,12 @@
 vboxmanage showvminfo 'my_vm'
 ```
 
-
 ### VirtualBox setup private network
 
 List the interfaces:
 
 ```
-VBoxManage list hostonlyifs
+vboxmanage list hostonlyifs
 ```
 
 ```
