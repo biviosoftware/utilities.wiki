@@ -1,3 +1,14 @@
+### Dump vm info
+
+```
+vboxmanage showvminfo 'Win 8.1'
+```
+
+### VirtualBox setup private network
+
+```
+
+
 ### Fixing VirtualBox Guest Additions
 
 You might get the error message you can't load "guest additions".  vboxvfs isn't loading so you need to
