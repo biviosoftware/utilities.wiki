@@ -1,7 +1,7 @@
 ### Dump vm info
 
 ```
-vboxmanage showvminfo 'Win 8.1'
+vboxmanage showvminfo 'my_vm'
 ```
 
 
@@ -13,11 +13,24 @@ List the interfaces:
 VBoxManage list hostonlyifs
 ```
 
+```
 Create the host-only interface:
 $ vboxmanage hostonlyif create
 0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%
 Interface 'vboxnet5' was successfully created
-````
+```
+
+Set the IP address (netmask defaults to /24):
+
+```
+vboxmanage hostonlyif ipconfig vboxnet5 --ip 10.20.30.1
+
+Setup the network adapter (can be nic1, which is eth0 on Linux):
+
+```
+vboxmanage modifyvm my_vm --hostonlyadapter1 vboxnet5
+vboxmanage modifyvm my_vm --nic1 hostonly
+```
 
 ### Fixing VirtualBox Guest Additions
 
