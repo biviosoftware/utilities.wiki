@@ -23,7 +23,7 @@ Interface 'vboxnet5' was successfully created
 Set the IP address (netmask defaults to /24):
 
 ```
-vboxmanage hostonlyif ipconfig vboxnet5 --ip 10.20.30.1
+vboxmanage hostonlyif ipconfig vboxnet5 --ip 10.10.10.1
 
 Setup the network adapter (can be nic1, which is eth0 on Linux):
 
@@ -31,6 +31,14 @@ Setup the network adapter (can be nic1, which is eth0 on Linux):
 vboxmanage modifyvm my_vm --hostonlyadapter1 vboxnet5
 vboxmanage modifyvm my_vm --nic1 hostonly
 ```
+
+Then you have to modify your network config to be static. We have DNS 
+hostnames `z1.bivio.biz` (host), `z2.bivio.biz` (first guest), etc. This allows you 
+to setup SSL with `*.bivio.biz` cert.
+
+I'd recommend using a block, say, `z10`, `z11`, and `z12` to setup a cluster associated with one application
+that way you can have different blocks (up to z50 right now) for the different hosts. You can also use these
+IPs for Docker, which is why they are `zN` and not `vN`.
 
 ### Fixing VirtualBox Guest Additions
 
