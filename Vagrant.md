@@ -44,11 +44,11 @@ IPs for Docker, which is why they are `zN` and not `vN`.
 
 Go to the Start page, then click the little arrow in the lower left:
 
-[Click down arrow to get to App List](win-8.1-nic2-0.png)
+![Click down arrow to get to App List](i/win-8.1-nic2-0.png)
 
 Click on PC Settings:
 
-[Click PC Settings](win-8.1-nic2-1.png)
+![Click PC Settings](i/win-8.1-nic2-1.png)
 
 ### Fixing VirtualBox Guest Additions
 
