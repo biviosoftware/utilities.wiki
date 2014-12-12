@@ -40,6 +40,16 @@ I'd recommend using a block, say, `z10`, `z11`, and `z12` to setup a cluster ass
 that way you can have different blocks (up to z50 right now) for the different hosts. You can also use these
 IPs for Docker, which is why they are `zN` and not `vN`.
 
+#### Windows 8.1 Configuring Host Adapter
+
+Go to the Start page, then click the little arrow in the lower left:
+
+[Click down arrow to get to App List](win-8.1-nic2-0.png)
+
+Click on PC Settings:
+
+[Click PC Settings](win-8.1-nic2-1.png)
+
 ### Fixing VirtualBox Guest Additions
 
 You might get the error message you can't load "guest additions".  vboxvfs isn't loading so you need to
