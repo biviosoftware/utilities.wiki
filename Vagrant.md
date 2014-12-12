@@ -42,13 +42,48 @@ IPs for Docker, which is why they are `zN` and not `vN`.
 
 #### Windows 8.1 Configuring Host Adapter
 
-Go to the Start page, then click the little arrow in the lower left:
+Little arrow in the lower left to get to Apps
 
-![Click down arrow to get to App List](i/win-8.1-nic2-0.png)
+![Little arrow in lower left to get to Apps](i/win-8.1-nic2-0.png)
 
-Click on PC Settings:
+PC Settings under P:
 
-![Click PC Settings](i/win-8.1-nic2-1.png)
+![PC Settings under P](i/win-8.1-nic2-1.png)
+
+Control Panel in lower left:
+
+![Control Panel in lower left](i/win-8.1-nic2-2.png)
+
+View network status and tasks:
+
+![View network status and tasks](i/win-8.1-nic2-3.png)
+
+Ethernet 2 (double click):
+
+![Ethernet 2 (double click)](i/win-8.1-nic2-4.png)
+
+Properties (button):
+
+![Properties (button))](i/win-8.1-nic2-5.png)
+
+Internet Protocol Version 4 (TCP/IPv4) (double click description):
+
+![Internet Protocol Version 4 (TCP/IPv4) (double click description)](i/win-8.1-nic2-6.png)
+
+Use the following IP address (check):
+
+```
+IP address: 10.10.10
+Subnet mask: 255.255.255.0
+```
+
+Also check "Use the following DNS server addresses.
+
+![Use the following IP address](i/win-8.1-nic2-7.png)
+
+Ta Da! You can connect to another vagrant box on 10.10.10.20 (z20.bivio.biz):
+
+![Connected to z20.bivio.biz, PetShop App](i/win-8.1-nic2-8.png)
 
 ### Fixing VirtualBox Guest Additions
 
