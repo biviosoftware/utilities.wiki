@@ -25,11 +25,11 @@ Set the IP address (netmask defaults to /24):
 vboxmanage hostonlyif ipconfig vboxnet5 --ip 10.10.10.1
 ```
 
-Setup the network adapter (can be nic1, which is eth0 on Linux):
+Setup the network adapter (nic2, because nic1 has to be NAT):
 
 ```
-vboxmanage modifyvm my_vm --hostonlyadapter1 vboxnet5
-vboxmanage modifyvm my_vm --nic1 hostonly
+vboxmanage modifyvm my_vm --hostonlyadapter2 vboxnet5
+vboxmanage modifyvm my_vm --nic2 hostonly
 ```
 
 Then you have to modify your network config to be static. We have DNS 
