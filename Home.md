@@ -1,6 +1,7 @@
 * [[CentOS]]
 * [[Docker]]
 * [[Git]]
+* [[npm]]
 * [[Perl]]
 * [[Python3]]
 * [[Vagrant]]
