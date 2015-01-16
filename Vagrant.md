@@ -118,24 +118,34 @@ vagrant reload
 Sometimes vagrant screws up and deletes the files in `.vagrant` in the vagrant instance directory. The VM
 is still there in VirtualBox, you just have to reattach it.
 
-First thing is to find your lost VM. This can be found by 
+[Note that I couldn't find any examples of this on the web for Vagrant v2. This apparently happened a lot with 
+v1. -- Rob]
+
+It wasn't too hard to figure out if the machine is still there. Do a netstat -an and look for 
+listening on ports like 2222 (and up). You can ssh manually to it:
 
 ```
+ssh vagrant@127.0.0.1 -p 2224 -o Compression=yes -o DSAAuthentication=yes -o LogLevel=FATAL -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o IdentitiesOnly=yes -i /Users/nagler/.vagrant.d/insecure_private_key
 ```
 
-The `MachineEntry`s are ordered by creation. Make sure you pick the first one, because `vagrant up` (which 
+You can find your lost VM with VBoxManage, too:
+
+```
+VBoxManage list vms
+```
+
+This list is in order of creation. Make sure you pick the first one, because `vagrant up` (which 
 probably destroyed your `.vagrant` directory) may have added a new entry. Here's an example entry:
 
 ```
-<MachineEntry uuid="{47d5386a-2004-40f5-859c-13ff9945f012}" src="/Users/nagler/VirtualBox VMs/bdev_default_1413228406337_54539/bdev_default_1413228406337_54539.vbox"/>
+"bdev_default_1413228406337_54539" {47d5386a-2004-40f5-859c-13ff9945f012}
 ```
 
-The key bits are the `id` which is `47d5386a-2004-40f5-859c-13ff9945f012` and the first ten digits of the box 
-name `1413228406`.
+The key bits are the `id` which is `47d5386a-2004-40f5-859c-13ff9945f012` and the first ten digits in the box 
+name (`1413228406`) are used by Vagrant.
 
-Then make sure you find the `index_uuid` which is located in `~/.vagrant.d/data/machine-index/index`.
-This file is hash of hashes, which is indexed by a long number. The example entry (formatted nicely) 
-in the bdev case looks like:
+You are then going to have to edit `~/.vagrant.d/data/machine-index/index`.
+This JSON file contains "index_uuid" values. Here's the entry for the lost machine:
 
 ```
 "2e88f6eed0f94ba49e9c95d0426f7895": {
@@ -156,6 +166,10 @@ in the bdev case looks like:
 }
 ```
 
+If there is no such entry, you can just create a long number for the `index_uuid` (see below) and create the
+entry. However, it's likely the entry is there, because vagrant wrote over it. You can use the uuid that's in
+there.
+
 The `index_uuid` that Vagrant creates is 2e88f6eed0f94ba49e9c95d0426f7895 in this example.
 
 If your machine is still running, you'll need to update this file to change `state` to `running`. You can
@@ -165,4 +179,20 @@ tell if a machine is running by:
 VBoxManage list runningvms
 ```
 
-This will also give you the same information so you can verify it 
+You now need to create the files in `.vagrant/machines/default/virtualbox/`. With the above example data, 
+here's the script:
+
+```
+cd ~vagrant/bdev/.vagrant/machines/default/virtualbox
+echo -n 47d5386a-2004-40f5-859c-13ff9945f012 > id
+echo -n 1413228406 > action_set_name
+echo -n 1.5:47d5386a-2004-40f5-859c-13ff9945f012 > action_provision
+echo -n 2e88f6eed0f94ba49e9c95d0426f7895 > index_uuid
+```
+
+You should now be able to see the status:
+
+```
+cd ~vagrant/bdev
+vagrant status
+```
