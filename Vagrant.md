@@ -4,6 +4,12 @@
 vboxmanage showvminfo 'my_vm'
 ```
 
+### Vagrant setup NFS
+
+The default syncing mechanism is slow. You can switch to NFS on Mac (not Windows). Here's what you'll need to do:
+
+```
+chmod 7555
 ### VirtualBox setup private network
 
 List the interfaces:
