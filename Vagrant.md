@@ -113,4 +113,53 @@ exit
 vagrant reload
 ```
 
+### Reassociating Vagrant with VirtualBox VM
+
+Sometimes vagrant screws up and deletes the files in `.vagrant` in the vagrant instance directory. The VM
+is still there in VirtualBox, you just have to reattach it.
+
+First thing is to find the `VirtualBox.xml` file. On the Mac, look at it this way:
+
+```
+less ~/Library/VirtualBox/VirtualBox.xml
+```
+
+The `MachineEntry`s are ordered by creation. Make sure you pick the first one, because `vagrant up` (which 
+probably destroyed your `.vagrant` directory) may have added a new entry. Here's an example entry:
+
+```
+<MachineEntry uuid="{47d5386a-2004-40f5-859c-13ff9945f012}" src="/Users/nagler/VirtualBox VMs/bdev_default_1413228406337_54539/bdev_default_1413228406337_54539.vbox"/>
+```
+
+The key bits are the `id` which is `47d5386a-2004-40f5-859c-13ff9945f012` and the first ten digits of the box 
+name `1413228406`.
+
+Then make sure you find the `index_uuid` which is located in `~/.vagrant.d/data/machine-index/index`.
+This file is hash of hashes, which is indexed by a long number. The example entry in the bdev case looks like:
+
+```
+"2e88f6eed0f94ba49e9c95d0426f7895": {
+  "local_data_path":"/Users/nagler/vagrant/bdev/.vagrant",
+  "name":"default",
+  "provider":"virtualbox",
+  "state":"running",
+  "vagrantfile_name":null,
+  "vagrantfile_path":"/Users/nagler/vagrant/bdev",
+  "updated_at":null,
+  "extra_data": {
+    "box": {
+      "name":"bivio-centos6",
+      "provider":"virtualbox",
+      "version":"0"
+    }
+  }
+}
+```
+
+
+
+The files that live in `.vagrant/machines/default/virtualbox` are:
+
+* `id` 
+
 
