@@ -118,10 +118,9 @@ vagrant reload
 Sometimes vagrant screws up and deletes the files in `.vagrant` in the vagrant instance directory. The VM
 is still there in VirtualBox, you just have to reattach it.
 
-First thing is to find the `VirtualBox.xml` file. On the Mac, look at it this way:
+First thing is to find your lost VM. This can be found by 
 
 ```
-less ~/Library/VirtualBox/VirtualBox.xml
 ```
 
 The `MachineEntry`s are ordered by creation. Make sure you pick the first one, because `vagrant up` (which 
@@ -135,7 +134,8 @@ The key bits are the `id` which is `47d5386a-2004-40f5-859c-13ff9945f012` and th
 name `1413228406`.
 
 Then make sure you find the `index_uuid` which is located in `~/.vagrant.d/data/machine-index/index`.
-This file is hash of hashes, which is indexed by a long number. The example entry in the bdev case looks like:
+This file is hash of hashes, which is indexed by a long number. The example entry (formatted nicely) 
+in the bdev case looks like:
 
 ```
 "2e88f6eed0f94ba49e9c95d0426f7895": {
@@ -156,10 +156,13 @@ This file is hash of hashes, which is indexed by a long number. The example entr
 }
 ```
 
+The `index_uuid` that Vagrant creates is 2e88f6eed0f94ba49e9c95d0426f7895 in this example.
 
+If your machine is still running, you'll need to update this file to change `state` to `running`. You can
+tell if a machine is running by: 
 
-The files that live in `.vagrant/machines/default/virtualbox` are:
+```
+VBoxManage list runningvms
+```
 
-* `id` 
-
-
+This will also give you the same information so you can verify it 
