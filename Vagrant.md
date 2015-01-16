@@ -118,9 +118,6 @@ vagrant reload
 Sometimes vagrant screws up and deletes the files in `.vagrant` in the vagrant instance directory. The VM
 is still there in VirtualBox, you just have to reattach it.
 
-[Note that I couldn't find any examples of this on the web for Vagrant v2. This apparently happened a lot with 
-v1. -- Rob]
-
 It wasn't too hard to figure out if the machine is still there. Do a netstat -an and look for 
 listening on ports like 2222 (and up). You can ssh manually to it:
 
