@@ -4,7 +4,7 @@
 vboxmanage showvminfo 'my_vm'
 ```
 
-### Vagrant setup NFS
+### Use NFS to sync folders
 
 The default syncing mechanism is slow. You can switch to NFS on Mac (not Windows). Here's what you'll need to do
 on the Mac (assumes NFS is already running):
