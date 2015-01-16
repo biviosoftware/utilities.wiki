@@ -6,10 +6,34 @@ vboxmanage showvminfo 'my_vm'
 
 ### Vagrant setup NFS
 
-The default syncing mechanism is slow. You can switch to NFS on Mac (not Windows). Here's what you'll need to do:
+The default syncing mechanism is slow. You can switch to NFS on Mac (not Windows). Here's what you'll need to do
+on the Mac (assumes NFS is already running):
 
 ```
-chmod 7555
+touch /etc/exports
+chmod 644 /etc/exports
+```
+
+Vagrant needs to read this file as an ordinary user.
+
+Edit the Vagrantfile:
+
+```
+config.vm.synced_folder ".", "/vagrant", type: "nfs", mount_options: ["nolock,vers=3,udp"]
+```
+
+Note that locking doesn't seem to work. I gets this error:
+
+```
+mount.nfs: rpc.statd is not running but is required for remote locking.
+mount.nfs: Either use '-o nolock' to keep locks local, or start statd.
+mount.nfs: an incorrect mount option was specified
+```
+
+service `nfslock` is started, and no amount of fiddling seemed to fix this.
+
+When you reload, you'll be prompted to sudo on the host so that it can modify /etc/exports.
+
 ### VirtualBox setup private network
 
 List the interfaces:
