@@ -29,31 +29,33 @@ Nice. This can be useful, but it can also be a gotcha.
 This is obvious:
 
 ```python
-for c in 'abc', 'def', 'ghi':
+for c in ('abc', 'def', 'ghi'):
     print(c)
 ```
-
 ```
 abc
 def
 ghi
 ```
 
-However, 
+This is not:
 
->>> for c in 'abc':
-...     print(c)
-...
+```python
+for c in ('abc'):
+    print(c)
+```
+```
 a
 b
 c
->>> for c in ('abc'):
-...     print(c)
-...
-a
-b
-c
->>> for c in ['abc']:
-...     print(c)
-...
+```
+
+To fix this, you can:
+
+```python
+for c in ['abc']:
+    print(c)
+```
+```
 abc
+```
