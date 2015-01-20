@@ -17,26 +17,30 @@ for my $x (split('', 'abc')) {
 
 In Python, this is simply:
 
-```
+```python
 for x in 'abc':
     print(x)
 ```
 
 Nice. This can be useful, but it can also be a gotcha.
 
-### Single Element Tuples are Sets
+### Single Elements are not Tuples:
+
+This is obvious:
 
 ```python
 for c in 'abc', 'def', 'ghi':
     print(c)
 ```
 
-This produces
-
 ```
 abc
 def
 ghi
+```
+
+However, 
+
 >>> for c in 'abc':
 ...     print(c)
 ...
