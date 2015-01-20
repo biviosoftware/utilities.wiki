@@ -1,0 +1,55 @@
+Perl programmers are used to certain behaviors. Python does things differently. Here are some
+differences (and gotchas) we've found.
+
+This page uses Python 3. There are some significant differences between Python 2 and 3, too. 
+See Sebastian Raschka's [Key differences between Python 2.7.x and Python 3.x](http://nbviewer.ipython.org/github/rasbt/python_reference/blob/master/tutorials/key_differences_between_python_2_and_3.ipynb) 
+for info on this.
+
+### Strings are Iterables
+
+The fact that strings are iterables is very convenient. In Perl, you would:
+
+```perl
+for my $x (split('', 'abc')) {
+    print("$x\n");
+}
+```
+
+In Python, this is simply:
+
+```
+for x in 'abc':
+    print(x)
+```
+
+Nice. This can be useful, but it can also be a gotcha.
+
+### Single Element Tuples are Sets
+
+```python
+for c in 'abc', 'def', 'ghi':
+    print(c)
+```
+
+This produces
+
+```
+abc
+def
+ghi
+>>> for c in 'abc':
+...     print(c)
+...
+a
+b
+c
+>>> for c in ('abc'):
+...     print(c)
+...
+a
+b
+c
+>>> for c in ['abc']:
+...     print(c)
+...
+abc
