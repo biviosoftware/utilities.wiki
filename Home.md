@@ -4,4 +4,5 @@
 * [[npm]]
 * [[Perl]]
 * [[Python3]]
+* [[Python for Perl Programmers]]
 * [[Vagrant]]
