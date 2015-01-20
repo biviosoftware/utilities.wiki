@@ -50,12 +50,44 @@ b
 c
 ```
 
-To fix this, you can:
+A single element tuple is not a tuple, it's a parenthesized expression.  Perl has this issue, too, but
+Perl defines the evaluation of an expression in terms of the context in which it is evaluated.  
+
+In Python, to turn a single expression into a tuple, follow it with a comma (note the parens on tuples are optional):
 
 ```python
-for c in ['abc']:
+for c in 'abc',:
     print(c)
 ```
 ```
 abc
 ```
+
+However, the safer code is probably just to make it a list if you are iterating over a constant list:
+
+```python
+for c in ['abc']:
+    print(c)
+```
+
+### nonlocal and global are implicit read
+
+`nonlocal` or `global` variables are implicitly read, but must be explicitly specified for write.  For example, No assertion is raised in this case:
+
+```python
+def outer():
+    x = 0
+    y = 1
+    def inner():
+        x = 1
+        return 1 + y
+    assert inner() == 2
+    assert x == 0
+outer()
+```
+
+This can be confusing, because usually, you are not modifying the outer variables in a closure, just 
+reading them. If you are using a variable as a sentinel in the closure, you will not get the proper
+behavior unless you initialize it first in the outer scope and reference it as a `nonlocal`.
+
+In Perl, variables are implicitly read or written across scopes.
