@@ -40,3 +40,29 @@ docker run -i -t -v /home/vagrant:/vagrant bivio:centos6 /bin/bash
 curl https://raw.githubusercontent.com/biviosoftware/utilities/master/bin/fixup-docker.sh | sh
 . /.bashrc
 ```
+
+### Administering
+
+List containers:
+
+```
+docker ps -a
+```
+
+Remove a container:
+
+```
+docker rm <name>
+```
+
+List images:
+
+```
+docker images -a
+```
+
+Remove an image:
+
+```
+docker rmi <image-id>
+```
