@@ -120,27 +120,10 @@ Ta Da! You can connect to another vagrant box on 10.10.10.20 (z20.bivio.biz):
 You might get the error message you can't load "guest additions".  vboxvfs isn't loading so you need to
 reload the guest additions on the VM.  Here's what you do:
 
-On your mac:
+On your the host, run this command. It will update the kernel, reload, and then apply latest guest additions:
 
 ```
-vboxwebsrv --version
-```
-
-Find your version in http://download.virtualbox.org/virtualbox/.
-Get the link to VBoxGuestAdditions_*.iso
-
-```
-vagrant ssh
-sudo su -
-# Make sure your development kernel is up to date
-yum update kernel-devel
-wget http://download.virtualbox.org/virtualbox/4.3.18/VBoxGuestAdditions_4.3.18.iso
-mount -t iso9660 -o loop VBoxGuestAdditions_4.3.18.iso /mnt
-cd /mnt
-sh VBoxLinuxAdditions.run
-exit
-exit
-vagrant reload
+curl https://raw.githubusercontent.com/biviosoftware/utilities/master/bin/fixup-docker.sh | sh
 ```
 
 ### Reassociating Vagrant with VirtualBox VM
