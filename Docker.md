@@ -66,3 +66,10 @@ Remove an image:
 ```
 docker rmi <image-id>
 ```
+
+Attaching to a container with a new command, e.g. a non-interactive container running a server, can be attached
+to by replacing the command with bash:
+
+```
+docker exec -it <container> bash
+```
