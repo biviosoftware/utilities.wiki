@@ -91,3 +91,20 @@ reading them. If you are using a variable as a sentinel in the closure, you will
 behavior unless you initialize it first in the outer scope and reference it as a `nonlocal`.
 
 In Perl, variables are implicitly read or written across scopes.
+
+### Private methods: _priv vs __priv
+
+In Perl, you call private methods directly, e.g. `_priv($self)`. The
+purpose of calling this way is to avoid method dispatch to a
+private method by the same name in another class, that is, `C2` inherits
+from `C1`, and they both have a private method named `_priv`. The point
+of private methods is that they are private to the class, and can't be
+overridden accidentally.
+
+In Python, if you don't want a method to be overriden in a class, you
+need to name it with two leading underscores. This seems to be be rarely
+used, and many classes use `self._priv`, which is really like a "protected"
+method in Java without language enforcement. Therefore, you will always
+want to use `self.__priv` form of method dispatch. This too is not exactly
+private, but it is good enough to prevent mistakes caused by accidentally
+naming the same private method in two subclasses.
