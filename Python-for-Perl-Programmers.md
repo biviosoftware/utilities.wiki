@@ -1,8 +1,8 @@
 Perl programmers are used to certain behaviors. Python does things differently. Here are some
 differences (and gotchas) we've found.
 
-This page uses Python 3. There are some significant differences between Python 2 and 3, too. 
-See Sebastian Raschka's [Key differences between Python 2.7.x and Python 3.x](http://nbviewer.ipython.org/github/rasbt/python_reference/blob/master/tutorials/key_differences_between_python_2_and_3.ipynb) 
+This page uses Python 3. There are some significant differences between Python 2 and 3, too.
+See Sebastian Raschka's [Key differences between Python 2.7.x and Python 3.x](http://nbviewer.ipython.org/github/rasbt/python_reference/blob/master/tutorials/key_differences_between_python_2_and_3.ipynb)
 for info on this.
 
 ### Strings are Iterables
@@ -51,7 +51,7 @@ c
 ```
 
 A single element tuple is not a tuple, it's a parenthesized expression.  Perl has this issue, too, but
-Perl defines the evaluation of an expression in terms of the context in which it is evaluated.  
+Perl defines the evaluation of an expression in terms of the context in which it is evaluated.
 
 In Python, to turn a single expression into a tuple, follow it with a comma (note the parens on tuples are optional):
 
@@ -86,7 +86,7 @@ def outer():
 outer()
 ```
 
-This can be confusing, because usually, you are not modifying the outer variables in a closure, just 
+This can be confusing, because usually, you are not modifying the outer variables in a closure, just
 reading them. If you are using a variable as a sentinel in the closure, you will not get the proper
 behavior unless you initialize it first in the outer scope and reference it as a `nonlocal`.
 
@@ -108,3 +108,28 @@ method in Java without language enforcement. Therefore, you will always
 want to use `self.__priv` form of method dispatch. This too is not exactly
 private, but it is good enough to prevent mistakes caused by accidentally
 naming the same private method in two subclasses.
+
+### concatenated adjacent strings
+
+This is a legitimate way to concatenate strings:
+
+```python
+x = 'a' 'b'
+assert x == 'ab'
+```
+
+The problem is something like this:
+
+```python
+x = [
+    'a',
+    'b',
+    'c'
+    'd'
+]
+assert x == ['a', 'b', 'cd']
+```
+
+You don't normally put a trailing comma in Python, like in Perl, so you
+might add to a list, and miss that trailing comma, which would yield
+something very different if the comma were there.
