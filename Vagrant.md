@@ -206,3 +206,18 @@ You should now be able to see the status:
 cd ~vagrant/bdev
 vagrant status
 ```
+
+#### Resize Windows 8 Disk
+
+Resize the VBox disk:
+
+```
+cd '/Users/nagler/VirtualBox VMs/Win8.1'
+VBoxManage modifyhd Win\ 8.1.vdi --resize 51200
+```
+
+"Dynamic" disks are not dynamic in that sense. They just allocate blocks for the guest on the host lazily.
+There doesn't seem to be a performance difference between static and dynamic disks even though some
+people say there are.
+
+On Windows, press "Right Windows Key + R" and enter `diskmgmt.msc`. Right click on the main Windows partition (NTFS), select `Extend Volume`, and accept the defaults for the rest of the wizard items.
