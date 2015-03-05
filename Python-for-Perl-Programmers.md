@@ -133,3 +133,24 @@ assert x == ['a', 'b', 'cd']
 You don't normally put a trailing comma in Python, like in Perl, so you
 might add to a list, and miss that trailing comma, which would yield
 something very different if the comma were there.
+
+
+### __builtins__ vs __builtin__
+
+There is some confusion on the net about `__builtins__`. If you want to get
+an builtin object from a name, you have to:
+
+```python
+import __builtin__
+int_instance = getattr(__builtin__, 'int')
+```
+
+Some people say incorrectly to use `__builtins__`.  The value of
+`__builtins__` is initialized to `__builtin__` in the `__main__`
+module so it will work initially, but not say, when called from a
+test.
+
+See https://docs.python.org/2/reference/executionmodel.html for more
+discussion
+
+Unfortunately, in Python 3, `__builtin__` becomes `builtin`.
