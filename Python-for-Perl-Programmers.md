@@ -154,3 +154,18 @@ See https://docs.python.org/2/reference/executionmodel.html for more
 discussion
 
 Unfortunately, in Python 3, `__builtin__` becomes `builtin`.
+
+### Catching all exceptions
+
+In Perl, if you watch to catch all exceptions, you just catch all exceptions. In
+Python, exceptions are used for control flow, such as `KeyboardInterrupt` and
+`SystemExit`. To catch all exceptions, use this:
+
+```python
+try:
+    ...op...
+except Exception:
+    ...handle op error...
+```
+
+Of course, if you need to do something whenever the `try` exits, use `finally`.
