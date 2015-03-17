@@ -73,3 +73,23 @@ to by replacing the command with bash:
 ```
 docker exec -it <container> bash
 ```
+
+### Running as non-root
+
+This should only be done inside a virtual machine, because Docker is not secure to run as a non-root
+user (allows privilege escalation attacks). However, this is very convenient if you are running
+with Vagrant.
+
+Do this one time as root:
+
+```bash
+gpasswd -a $USER docker
+sudo service docker restart
+```
+
+Then exit your login shell so you get the new group privileges when you login. You should see something like:
+
+```bash
+$ groups
+vagrant docker
+```
