@@ -93,3 +93,17 @@ Then exit your login shell so you get the new group privileges when you login. Y
 $ groups
 vagrant docker
 ```
+
+You can also put a password on the `docker` group:
+
+```bash
+# gpasswd docker
+New Password:
+```
+
+Then as an order user:
+
+``bash
+$ newgrp docker
+Password:
+```
