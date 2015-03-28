@@ -169,3 +169,32 @@ except Exception:
 ```
 
 Of course, if you need to do something whenever the `try` exits, use `finally`.
+
+### Operating system check ($^O or $OSNAME)
+
+Python is [very confused](http://stackoverflow.com/questions/4553129/when-to-use-os-name-sys-platform-or-platform-system)
+about how to check your operating system. `platform.system()` is the most
+modern API, and it doesn't have the [dreaded `linux2` vs `linux3` problem](https://bugs.python.org/issue12326).
+
+Cygwin is strange, because `platform.system()` reports `CYGWIN_NT-6.3`, which seems to go against the grain of the
+simplicity of what `platform.system()` is supposed to return.
+
+Some people recommend:
+
+```
+sys.platform.startswith('linux')
+```
+
+However, I think you have to do:
+
+```
+sys.platform.startswith('win32')
+```
+
+`win32` is fixed, because Microsoft doesn't want `win64`.
+
+`platform.system()` says it can return `Java`, which is also strange.
+
+[pybivio.platform](https://github.com/biviosoftware/pybivio/blob/master/pybivio/b_setup.py) abstracts this with
+calls like `is_linux` and `is_windows`.
+
