@@ -1,5 +1,14 @@
+### Bash
+
+Bash is available in all modern systems. Bash has also evolved with
+new syntax that fixs many of the word splitting and substitution problems.
+
+#### Compound command
 All modern systems have bash, which is a reasinably
-###
+
+http://www.gnu.org/software/bash/manual/html_node/Conditional-Constructs.html#index-_005b_005b
+
+http://www.gnu.org/software/bash/manual/html_node/Bash-Conditional-Expressions.html
 
 # Show examples from code with links to the code
 
