@@ -198,3 +198,25 @@ sys.platform.startswith('win32')
 [pybivio.platform](https://github.com/biviosoftware/pybivio/blob/master/pybivio/b_setup.py) abstracts this with
 calls like `is_linux` and `is_windows`.
 
+### super is tricky
+
+Can't really explain [better than this](http://stackoverflow.com/questions/9698614/super-raises-typeerror-must-be-type-not-classobj-for-new-style-class).
+
+You'll get this error if you are trying to `super` an old-style class:
+
+```
+TypeError: must be type, not classobj
+```
+
+You can use `issubclass` (not `isinstance`) to check for a new-style class:
+
+```python
+isinstance(setuptools.command.test.test, object)
+```
+
+If it isn't, you have to be explicit (like in old-style perl):
+
+```python
+def initialize_options()
+    setuptools.command.test.test.initialize_options(self)
+```
