@@ -220,3 +220,11 @@ If it isn't, you have to be explicit (like in old-style perl):
 def initialize_options()
     setuptools.command.test.test.initialize_options(self)
 ```
+
+### debugging setup.py
+
+Dumps a lot of useful information:
+
+```bash
+DISTUTILS_DEBUG=1 python setup.py install
+```
