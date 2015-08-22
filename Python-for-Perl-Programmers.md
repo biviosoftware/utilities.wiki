@@ -243,6 +243,16 @@ if you want to implement an generic initializer for a mapping type
 Consider this:
 
 ```python
-
 class M(object):
-    def init
+    def init(self, values):
+        self._map = {}
+        for k in values:
+            self._map[k] = values[k]
+```
+
+This works, for example, if you pass in an empty sequence, because the iterator returns empty. However,
+it fails with a non-zero sequence, e.g. M(['a']) with a `TypeError` because the iterator is returning 
+the values of the sequence so they can't be passed to `__getitem__`. 
+
+You don't want to hardwire the test for `dict`, because the initializer (`values`) can be any mapping
+type as long as it implements `__iter__` and `__getitem__`.
