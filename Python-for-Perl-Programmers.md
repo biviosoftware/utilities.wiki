@@ -228,3 +228,21 @@ Dumps a lot of useful information:
 ```bash
 DISTUTILS_DEBUG=1 python setup.py install
 ```
+
+### Duck Typing: Maps vs Sequences
+
+One of the most important aspects of dynamic languages is "duck typing": being able to ask questions 
+about an object to determine if it implements a defined interface (collection of methods). Python excels
+in this regard, but one thing I can't figure out how to do is distinguish between a sequence and a map.
+
+Both maps (`dict`, etc.) and sequences (`str`, `list`, etc.) implement `__getitem__` and `__iter__`, but
+they behave differently.  `dict` returns keys from iterators and sequences return values. This is significant
+if you want to implement an generic initializer for a mapping type 
+[see `pykern.pknamespace`] (https://github.com/radiasoft/pykern/blob/master/pykern/pknamespace.py).
+
+Consider this:
+
+```python
+
+class M(object):
+    def init
