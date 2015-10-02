@@ -280,5 +280,6 @@ $3 = {ob_refcnt = 39, ob_type = 0x7d4680 <PyType_Type>, ob_size = 0,
 
 You can modify the extension to print an object:
 
-```python
+```c
+PYCHECK( PyList_Type.tp_print((PyObject *)sys_path, stdout, 0) );
 ```
