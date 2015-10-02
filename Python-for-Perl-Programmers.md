@@ -256,3 +256,29 @@ the values of the sequence so they can't be passed to `__getitem__`.
 
 You don't want to hardwire the test for `dict`, because the initializer (`values`) can be any mapping
 type as long as it implements `__iter__` and `__getitem__`.
+
+### Debugging extensions
+
+Compile codes with debugging. In `gdb`, you can print objects:
+
+```bash
+(gdb) call _PyObject_Dump(PyExc_ImportError)
+object  : <type 'exceptions.ImportError'>
+type    : type
+refcount: 12
+address : 0x7c3680
+(gdb) p errno
+$1 = 2
+(gdb) p PyExc_ImportError.ob_type
+$2 = (struct _typeobject *) 0x7d4680 <PyType_Type>
+(gdb) p *PyExc_ImportError.ob_type
+$3 = {ob_refcnt = 39, ob_type = 0x7d4680 <PyType_Type>, ob_size = 0,
+  tp_name = 0x5697f6 "type", tp_basicsize = 872, tp_itemsize = 40,
+  tp_dealloc = 0x4967b0 <type_dealloc>, tp_print = 0x0, tp_getattr = 0x0,
+  tp_setattr = 0x0, tp_compare = 0x0, tp_repr = 0x49a640 <type_repr>,
+```
+
+You can modify the extension to print an object:
+
+```python
+```
