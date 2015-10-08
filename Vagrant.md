@@ -1,3 +1,21 @@
+### Private network
+
+```
+==> default: Setting hostname...
+The following SSH command responded with a non-zero exit status.
+Vagrant assumes that this means the command failed!
+
+service network restart
+
+Stdout from the command:
+
+Restarting network (via systemctl):  [FAILED]
+
+Stderr from the command:
+
+Job for network.service failed. See "systemctl status network.service" and "journalctl -xe" for details.
+```
+
 ### Dump vm info
 
 ```
