@@ -1,4 +1,31 @@
+### Initial Vagrantfile
+
+If you are just booting a new machine, use this:
+
+```
+Vagrant.configure(2) do |config|
+  config.vm.box = "radiasoft/beamsim"
+  config.vm.hostname = 'v'
+  config.ssh.forward_x11 = false
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+end
+```
+
+You'll need to install guest additions to match your host so use 
+[bivio_vagrant_ssh](https://github.com/biviosoftware/home-env/blob/master/bin/bivio_vagrant_ssh), which 
+will be faster in any event, because it caches the ssh command. 
+
 ### Private network
+
+To add a private network, add this to your `Vagrantfile` and `vagrant reload`:
+
+```ruby
+config.vm.network "private_network", ip: "10.0.0.2"
+```
+
+The host will take IP address `1` so don't use that.
+
+If you see this:
 
 ```
 ==> default: Setting hostname...
@@ -15,6 +42,13 @@ Stderr from the command:
 
 Job for network.service failed. See "systemctl status network.service" and "journalctl -xe" for details.
 ```
+
+Clear your arp cache. On Linux and Mac OS X:
+
+```bash
+sudo arp -a -d
+```
+
 
 ### Dump vm info
 
