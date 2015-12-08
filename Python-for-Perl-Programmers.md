@@ -283,3 +283,36 @@ You can modify the extension to print an object:
 ```c
 PYCHECK( PyList_Type.tp_print((PyObject *)sys_path, stdout, 0) );
 ```
+
+### Running Python Code
+
+In [PyKern](http://pykern.org), [configuration files](http://pykern.readthedocs.org/en/latest/pykern.html#config-files) 
+are python modules. In order to parse these files, we would want to use `execfile` but that has been deprecated
+in Python 3, and it is [generally considered harmful](http://stackoverflow.com/questions/1933451/why-should-exec-and-eval-be-avoided) to use eval.
+
+In BOP, we have used Perl modules for configuration quite successfully over the last 15 years.
+I (@robnagler) talked with an ex-Bivion a little while ago, and he said that he was struggling
+with 10 year-old legacy code that relied on YAML for configuration files. Sometimes, he said,
+you just want to write code. That's what we've found so that's how [pkconfig](https://github.com/radiasoft/pykern/blob/master/pykern/pkconfig.py) came about.
+
+However, it turns out that there's no easy way to import a Python file as a module. You can
+use 
+[runpy](https://docs.python.org/2/library/runpy.html)
+or 
+[equivalent recipes](http://stackoverflow.com/a/13657112/3075806), 
+but they don't return a module object, which is what `pkconfig` needs to 
+select the appropriate 
+[channel configuration](http://pykern.readthedocs.org/en/latest/pykern.html#channel-files)
+at run-time.
+
+That's why we wrote 
+[pkrunpy](https://github.com/radiasoft/pykern/blob/master/pykern/pkrunpy.py),
+which does the right thing.
+
+
+
+
+
+
+
+
