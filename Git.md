@@ -87,3 +87,32 @@ git reset --soft HEAD~1
 git stash
 git stash drop
 ```
+
+### Vagrant, Windows, and Git
+
+If you are running Vagrant with Linux (guest) on Windows (host) and you want to share 
+your git folder, you will need to turn off filemode checking. If you don't, Git will
+see all files as modified, because shared files get permissions 777, always.
+
+To fix this, you'll need to:
+
+```sh
+git config --global core.filemode false
+```
+
+You'll need to run this on each of the shared repos:
+
+```sh
+cd <some-repo>
+git config --local --unset core.filemode
+```
+
+You could potentially just set `filemode` to false on each of the repos,
+but it's easier to set it globally in Vagrant. 
+
+Git only tracks the execute bit so if you need to set that, you can
+do so explicitly:
+
+```
+git update-index --chmod=+x <some-file>
+```
