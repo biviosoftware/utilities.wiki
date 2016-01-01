@@ -4,6 +4,10 @@ This document discusses configuring a m620 iDRAC 7 controller. There
 may be differences with various versions. We are using
 version 2.15.10.10 iDRAC firmware.
 
+There are many issues with the Dell tools, which are documented
+hdere. It's not clear why there are so many problems. It may
+be new firmware or hardware. Hard to say.
+
 #### Basic Config
 
 The m620 is a blade in a m1000e enclosure. The Chassis Management
@@ -16,7 +20,7 @@ a secure network, which is tunneled to your desktop via port
 
 Also, we'll assume the root password for the iDRAC is stored in
 `somefile`. The racadm program (below) would otherwise require you
-pass the password on the command line, which means it will
+supply the password on the command line, which means it will
 show up in your shell history. Not a good thing.
 
 ### racadm
@@ -45,16 +49,16 @@ MAC Address             = F8:DB:88:74:7C:8D
 [...snip...]
 ```
 
-The first thing you should is change the default password from
+The first thing you should change the default password from
 `calvin` to whater you like, e.g.
 
 ```text
 racadm>>config -g cfgUserAdmin -o cfgUserAdminPassword -i 2 SOMEPASS
 ```
 
-We do this here to avoid the new password showing up in the command
-history on your Linux system when you are using racadm from the
-command line.
+We do this in an ssh session to avoid the new password showing up
+in the command (bash) history on your Linux system when
+you are using racadm from the command line.
 
 #### Dell System Update (install racadm program)
 
@@ -84,7 +88,7 @@ export PATH="/opt/dell/srvadmin/bin:$PATH"
 ```
 
 There are actually a number of racadm commands. You probably want
-to use `racadm5`, since it is the latest version.
+to use `racadm5`, since it is compatible with the m620.
 
 One handy feature of the ssh racadm is that you get autocomplete with
 tab. It's also faster, because it doesn't have to handshake with each
@@ -130,8 +134,12 @@ to use a GUI so let's configure it.
 You can't just use ipmitool, however. You first have to configure
 the iDRAC to allow it. There are some gotchas.
 
-The basic idea is to configure IPMI over the LAN using racadam. For
-example,
+
+First you have to configure IPMI over the LAN using racadam.
+[Others hand edit the BIOS](http://www.openfusion.net/linux/ipmi_on_centos),
+but we're trying to be fully automated here.
+
+Here's the command to turn on Dell's `IPMILan` feature;
 
 ```text
 $ racadm5 -r 192.168.1.233 -u root -p "$(cat somefile)" set iDRAC.IPMILan.Enable 1
@@ -143,17 +151,31 @@ certificate-related errors.
 Object value modified successfully
 ```
 
-Unlike many other BIOS config, this takes effect immediately. See
+Unlike many other BIOS configuration options, this takes effect
+immediately. See
 [RACADM Command Line Reference Guide iDRAC7 (p278)](manuals/dell-drac7-command-line.pdf)
-for a complete description.
+for a complete description of this command.
 
 Note that the certificate built into the iDRAC is invalid, because it is
 self-signed. For the rest of this doc, that message will not be shown.
 It's output on every racadm call from Linux, unfortunately.  Also,
-the `-S` flag doesn't work in the version we're using.
+the `-S` flag doesn't work in the version we're using. It simply
+prints:
+
+```text
+$ racadm5 -S -r 192.168.1.233 -u root -p "$(cat somefile)" get iDRAC.IPMILan
+Security Alert: Certificate is invalid - self signed certificate
+Racadm not continuing execution of the command.
+ERROR: Unable to connect to RAC at specified IP address.
 
 In fact, the whole thing is rather annoying so let's make a little
 shell function to help us out:
+```
+
+In order to make things easier, we created a convenient shell function
+that hides the above message as well as supplying the IP, user, and
+password:
+
 
 ```bash
 ra() {
@@ -161,6 +183,8 @@ ra() {
         | egrep -v '^(Security Alert: Certificate|Continuing execution. Use -S)'
 }
 ```
+
+#### SerialCommSettings
 
 Before you can use the SOL console, you have to set the
 SerialCommSettings. Let's get them first:
@@ -319,3 +343,31 @@ you be reading this if you were an expert at configuring Dell blades?)
 
 You can configure the disks with racadm. In our case, we have one
 disk so it is easy.
+
+```
+$ ra storage resetconfig:RAID.Integrated.1-1
+
+$ ra jobqueue create RAID.Integrated.1-1 -r pwrcycle -s TIME_NOW -e TIME_NA
+This didn't work to fix the reset problem
+
+
+$ ra get storage.physicaldisk
+Storage.physicaldisk.1 [Key=Disk.Bay.0:Enclosure.Internal.0-1:RAID.Integrated.1-1#PhysicalDisk]
+$ ra storage converttoraid:Disk.Bay.0:Enclosure.Internal.0-1:RAID.Integrated.1-1
+$ ra storage createvd:RAID.Integrated.1-1 -rl r0 -wp wt -rp nra -pdkey:Disk.Bay.0:Enclosure.Internal.0-1:RAID.Integrated.1-1
+```
+
+write through no read ahead
+
+JBOD
+http://thornelabs.net/2014/09/03/reconfigure-a-dell-raid-perc-controller-through-the-dell-idrac-using-racadm.html
+
+
+https://localhost:2004/start.html
+
+doesn't work remotely with racadm5 but does work via ssh
+
+racadm raid get vdisks
+
+cant seem to configure disks when in unconfig state. The boot hangs
+asking to configure the disks. Strange.
