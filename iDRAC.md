@@ -1,12 +1,29 @@
 ### Dell Remote Access Controller with Lifecycle Controller (iDRAC/DRAC)
 
 This document discusses configuring a m620 iDRAC 7 controller. There
-may be differences with various versions. We are using
-version 2.15.10.10 iDRAC firmware.
+may be differences with various versions of firmware. We are using
+version 2.15.10.10 m620 iDRAC Lifecycle Controller firmware
+and 5.11.200.201510140002 m1000e Chassis Management Controller (CMC).
+
+#### Intent
+
+The goal of this document is to help us understand how we are
+configuring our m1000e and m620 boxes with an emphasis on
+the iDRAC. Hopefully, you'll find it useful, too. YMMV.
 
 There are many issues with the Dell tools, which are documented
-hdere. It's not clear why there are so many problems. It may
-be new firmware or hardware. Hard to say.
+here. It's not clear why there are so many problems. The
+Dell documentation is voluminous and unclear at the same time.
+Here's
+[a typical post](http://lists.us.dell.com/pipermail/linux-poweredge/2013-December/048699.html)
+(of a Dell employee) who ran into
+lots of problems, too. Hopefully, the following will save you
+time.
+
+Also, be prepared for "not founds" when you click on links
+on the Dell site. Download the PDF instead of trying to browse
+the docs. The manuals we use are located in
+[the manuals folder](manuals).
 
 #### Basic Config
 
@@ -23,7 +40,7 @@ Also, we'll assume the root password for the iDRAC is stored in
 supply the password on the command line, which means it will
 show up in your shell history. Not a good thing.
 
-### racadm
+### idracadm7 (racadm)
 
 `racadm` is a program and a protocol and a command. This makes it a
 bit confusing. You'll see references to the program a lot, but you
@@ -81,18 +98,31 @@ to do this:
 # curl -L -s -S http://linux.dell.com/repo/hardware/latest/bootstrap.cgi | bash
 ```
 
+The idrac7 commands are
+[not installed with this command](http://en.community.dell.com/techcenter/systems-management/f/4469/t/19488346)
+so you'll need to:
+
+```bash
+# yum install srvadmin-idrac7 srvadmin-idracadm7
+```
+
 You'll want the path set for your session:
 
 ```bash
-export PATH="/opt/dell/srvadmin/bin:$PATH"
+$ export PATH="/opt/dell/srvadmin/bin:$PATH"
 ```
 
 There are actually a number of racadm commands. You probably want
-to use `racadm5`, since it is compatible with the m620.
+to use `idracadm7`, since it is compatible with the m620 with the
+2.15 firmware.
 
 One handy feature of the ssh racadm is that you get autocomplete with
 tab. It's also faster, because it doesn't have to handshake with each
-call. `racadm5` is good for scripting, of course.
+call. `idracadm7` is needed for scripting, of course, so you
+can experiment with the interactive version until you get the
+hang of what you want to do.
+
+
 
 #### Serial over LAN (SOL) Console
 
@@ -142,7 +172,7 @@ but we're trying to be fully automated here.
 Here's the command to turn on Dell's `IPMILan` feature;
 
 ```text
-$ racadm5 -r 192.168.1.233 -u root -p "$(cat somefile)" set iDRAC.IPMILan.Enable 1
+$ idracadm7 -r 192.168.1.233 -u root -p "$(cat somefile)" set iDRAC.IPMILan.Enable 1
 Password:
 Security Alert: Certificate is invalid - self signed certificate
 Continuing execution. Use -S option for racadm to stop execution on
@@ -163,7 +193,7 @@ the `-S` flag doesn't work in the version we're using. It simply
 prints:
 
 ```text
-$ racadm5 -S -r 192.168.1.233 -u root -p "$(cat somefile)" get iDRAC.IPMILan
+$ idracadm7 -S -r 192.168.1.233 -u root -p "$(cat somefile)" get iDRAC.IPMILan
 Security Alert: Certificate is invalid - self signed certificate
 Racadm not continuing execution of the command.
 ERROR: Unable to connect to RAC at specified IP address.
@@ -179,7 +209,7 @@ password:
 
 ```bash
 ra() {
-    racadm5 -r 192.168.1.233 -u root -p "$(cat somefile)" "$@" \
+    idracadm7 -r 192.168.1.233 -u root -p "$(cat somefile)" "$@" \
         | egrep -v '^(Security Alert: Certificate|Continuing execution. Use -S)'
 }
 ```
@@ -253,7 +283,7 @@ Percent Complete=[NA]
 ----------------------------------------------------------
 ```
 
-If the disks haven't been setup, then the boot will stop at:
+If the RAID config is not cleared properly, the boot will stop at:
 
 ```text
 PowerEdge Expandable RAID Controller BIOS
@@ -269,8 +299,17 @@ to ensure all disks are present.
 Press any key to continue, or 'C' to load the configuration utility.
 ```
 
-You won't see this in the output of `jobqueue view`, however.
-Here's what it looks like:
+There doesn't seem to be a way around clicking space, because the
+lifecycle controller job execution only happens after the RAID
+controller boots. This happens for refurbished computers, but
+not new ones.
+
+You will have to [reset the RAID controller](#configure-disks)
+before continuing.
+
+Note that when the boot is stuck you won't see any errors
+in the output of `jobqueue view`. You'll just see that the
+reboot is complete and the task is scheduled:
 
 ```text
 $ ra jobqueue view
@@ -293,18 +332,22 @@ Percent Complete=[NA]
 ----------------------------------------------------------
 ```
 
-At this point, you are hosed, because you have no way of seeing
-the serial console.
+#### Clearing the Job Queue
+
+This
 
 If you get into this state, you will have to
 [clear the jobqueue](http://blog.igics.com/2014/08/how-to-clear-all-jobs-on-dell-lifecycle.html)
 with:
 
 ```bash
-$ ra jobqueue delete -i JID_CLEARALL_FORCE
+$ ra jobqueue delete --all
 $ sleep 120
 $ ra racreset
 ```
+
+$ ra jobqueue delete -i JID_CLEARALL_FORCE
+
 
 We don't have a console to see this problem, because the serial
 console hasn't been setup. However, you can use the Java console,
@@ -346,8 +389,10 @@ disk so it is easy.
 
 ```
 $ ra storage resetconfig:RAID.Integrated.1-1
-
 $ ra jobqueue create RAID.Integrated.1-1 -r pwrcycle -s TIME_NOW -e TIME_NA
+
+http://thornelabs.net/2014/09/03/reconfigure-a-dell-raid-perc-controller-through-the-dell-idrac-using-racadm.html
+
 This didn't work to fix the reset problem
 
 
@@ -359,13 +404,11 @@ $ ra storage createvd:RAID.Integrated.1-1 -rl r0 -wp wt -rp nra -pdkey:Disk.Bay.
 
 write through no read ahead
 
-JBOD
-http://thornelabs.net/2014/09/03/reconfigure-a-dell-raid-perc-controller-through-the-dell-idrac-using-racadm.html
 
 
 https://localhost:2004/start.html
 
-doesn't work remotely with racadm5 but does work via ssh
+doesn't work remotely with idracadm7 but does work via ssh
 
 racadm raid get vdisks
 
