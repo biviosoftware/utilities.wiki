@@ -36,7 +36,8 @@ a secure network, which is tunneled to your desktop via port
 2033.
 
 Also, we'll assume the root password for the iDRAC is stored in
-`somefile`. The racadm program (below) would otherwise require you
+`somefile` ([see below](#wrapping-idracadm7)).
+The racadm program (below) would otherwise require you
 supply the password on the command line, which means it will
 show up in your shell history. Not a good thing.
 
@@ -123,53 +124,9 @@ can experiment with the interactive version until you get the
 hang of what you want to do.
 
 
+#### Wrapping idracadm7
 
-#### Serial over LAN (SOL) Console
-
-One of the things you want to be able to do is connect to the
-console port of the computer so you can configure the BIOS and
-such.
-
-Serial over LAN is a standard protocol in the
-[Intelligent Platform Management Interface (IPMI)](https://en.wikipedia.org/wiki/Intelligent_Platform_Management_Interface),
-which is a set of protocols for communicating out-of-band with the
-computer system via the Baseboard Management Controller (BMC),
-aka. Dell's iDRAC. One of the protocols is Serial over LAN (SOL)
-console.
-
-You can connect to the SOL console in a number of ways. The most
-popular (and the one Dell recommends) is
-[ipmitool](http://sourceforge.net/projects/ipmitool/). This is
-available as an rpm for CentOS.
-
-Unfortunately, `ipmitool` is a bit lame. Here's an example output:
-
-```
-$ ipmitool -v -I lanplus -H 192.168.1.233 -U root sol activate
-Password:
-Running Get PICMG Properties my_addr 0x20, transit 0, target 0x20
-Error Response 0xc1 from Get PICMG Properities
-No PICMG Extenstion discovered
-[SOL Session operational.  Use ~? for help]
-```
-
-That's it. You don't get any more information, because nothing is
-happening. You don't know if the machine is booted, hung in the
-boot, or whatever. SOL doesn't have the ability to retrieve history.
-It's still useful to have, especially when you aren't in a position
-to use a GUI so let's configure it.
-
-#### Configuring ipmitool (and SOL console)
-
-You can't just use ipmitool, however. You first have to configure
-the iDRAC to allow it. There are some gotchas.
-
-
-First you have to configure IPMI over the LAN using racadam.
-[Others hand edit the BIOS](http://www.openfusion.net/linux/ipmi_on_centos),
-but we're trying to be fully automated here.
-
-Here's the command to turn on Dell's `IPMILan` feature;
+Here's how you use idracadm7:
 
 ```text
 $ idracadm7 -r 192.168.1.233 -u root -p "$(cat somefile)" set iDRAC.IPMILan.Enable 1
@@ -181,26 +138,24 @@ certificate-related errors.
 Object value modified successfully
 ```
 
-Unlike many other BIOS configuration options, this takes effect
-immediately. See
-[RACADM Command Line Reference Guide iDRAC7 (p278)](manuals/dell-drac7-command-line.pdf)
-for a complete description of this command.
+You have to pass the password on the comnand line. Not so good so at
+least we put it in a file so it doesn't show in
+`~/.bash_history`. However,
+the whole command is rather awkward, especially switching between
+different IPs to talk to different blades.
 
-Note that the certificate built into the iDRAC is invalid, because it is
-self-signed. For the rest of this doc, that message will not be shown.
-It's output on every racadm call from Linux, unfortunately.  Also,
-the `-S` flag doesn't work in the version we're using. It simply
-prints:
+Note also that the certificate built into the iDRAC is invalid, because it is
+self-signed. This output is annoying, and the `-S` flag doesn't work
+in the version we're using. It simply prints:
 
 ```text
 $ idracadm7 -S -r 192.168.1.233 -u root -p "$(cat somefile)" get iDRAC.IPMILan
 Security Alert: Certificate is invalid - self signed certificate
 Racadm not continuing execution of the command.
 ERROR: Unable to connect to RAC at specified IP address.
-
-In fact, the whole thing is rather annoying so let's make a little
-shell function to help us out:
 ```
+
+### ra command
 
 In order to make things easier, we created a convenient shell function
 that hides the above message as well as supplying the IP, user, and
@@ -209,50 +164,25 @@ password:
 
 ```bash
 ra() {
-    idracadm7 -r 192.168.1.233 -u root -p "$(cat somefile)" "$@" \
+    local slot=$1
+    shift
+    local ip=192.168.1.$((230 + $slot)
+    idracadm7 -r "$ip" -u root -p "$(cat somefile)" "$@" \
         | egrep -v '^(Security Alert: Certificate|Continuing execution. Use -S)'
 }
 ```
 
-#### SerialCommSettings
-
-Before you can use the SOL console, you have to set the
-SerialCommSettings. Let's get them first:
-
-```text
-$ ra get BIOS.SerialCommSettings
-[Key=BIOS.Setup.1-1#SerialCommSettings]
-ConTermType=Vt100Vt220
-FailSafeBaud=115200
-RedirAfterBoot=Enabled
-SerialComm=Off
-SerialPortAddress=Com1
-```
-
-This might be how your SerialCommSettings are set by default. Just to
-be sure, these are all the racadm commands to set this up:
-
-```bash
-$ ra set BIOS.SerialCommSettings.ConTermType Vt100Vt220
-$ ra set BIOS.SerialCommSettings.RedirAfterBoot Enabled
-$ ra set BIOS.SerialCommSettings.SerialPortAddress Com1
-$ ra set BIOS.SerialCommSettings.SerialComm OnConRedir
-$ ra set BIOS.SerialCommSettings.FailSafeBaud 115200
-```
-
-The gotcha here is that you have to
-[commit the changes](http://jonamiki.com/2014/10/18/racadm-change-bios-settings-create-commit-job-reboot-and-apply)
-and reboot the computer to get the BIOS changes to stick.
-
-
 ### Jobs
 
-The iDRAC uses a concept of "jobs" to do certain activities. For
-our particular situation (BIOS settings above), we have to run this
-job:
+The iDRAC uses a concept of "jobs" to "commit" changes. A job is
+really a command to tell the Lifecycle Controller to do something
+after the machine boots. As a part of the job, you'll ask the
+box to reboot (`pwrcycle`). You can do this as a seperate step
+if you like. The name of the job is always fixed, in this case
+this executes any `BIOS.Setup` commands:
 
 ```text
-$ ra jobqueue create BIOS.Setup.1-1 -r pwrcycle -s TIME_NOW -e TIME_NA
+$ ra 1 jobqueue create BIOS.Setup.1-1 -r pwrcycle -s TIME_NOW -e TIME_NA
 RAC1024: Successfully scheduled a job.
 Verify the job status using "racadm jobqueue view -i JID_xxxxx"
 command.
@@ -260,11 +190,10 @@ Commit JID = JID_515145731719
 Reboot JID = RID_515145732427
 ```
 
-This will only work if the computer is set to boot cleanly. The output
-of `jobqueue view` should look something like:
+You can then check the jobqueue with:
 
 ```text
-$ ra jobqueue view
+$ ra 1 jobqueue view
 [Job ID=JID_515145731719]
 Job Name=Configure: BIOS.Setup.1-1
 Status=Running
@@ -312,7 +241,7 @@ in the output of `jobqueue view`. You'll just see that the
 reboot is complete and the task is scheduled:
 
 ```text
-$ ra jobqueue view
+$ ra 1 jobqueue view
 -------------------------JOB\ QUEUE------------------------
 [Job ID=JID_515145731719]
 Job Name=Configure: BIOS.Setup.1-1
@@ -341,46 +270,17 @@ If you get into this state, you will have to
 with:
 
 ```bash
-$ ra jobqueue delete --all
+$ ra 1 jobqueue delete --all
 $ sleep 120
-$ ra racreset
+$ ra 1 racreset
 ```
 
-$ ra jobqueue delete -i JID_CLEARALL_FORCE
+$ ra 1 jobqueue delete -i JID_CLEARALL_FORCE
 
 
 We don't have a console to see this problem, because the serial
 console hasn't been setup. However, you can use the Java console,
 which works pretty well.
-
-### Java Console
-
-If you have an iDRAC Enterprise license, you can use VNC to connect
-to your iDRAC. We don't so we have to use the built-in VNC console
-written in Java that's built into the iDRAC. It doesn't work out of
-the box unless you are on the same net as you iDRAC, unfortunately,
-which isn't the case.
-
-We don't want our iDRAC directly connected to the Internet. We
-also don't want to hang out in a data center -- rather noisy
-especially when the m1000e boots. This means we have to
-tunnel our console ports via ssh. Unfortunately, the
-Java console is not aware that we are doing that, and it doesn't
-work by simply clicking on `Launch Virtual Console` in the iDRAC web
-GUI.
-
-We wrote a simple wrapper called
-[idrac-java-console](https://github.com/biviosoftware/utilities/blob/master/bin/idrac-java-console),
-which does the work of fixing up the JLNP file
-created by the iDRAC. It's a bit of a hack, but works with
-our verison (2.15.10.10) of the iDRAC firmware. If there's enough
-interest, we'll generalize it. The
-[Python docstring](https://github.com/biviosoftware/utilities/blob/master/bin/idrac-java-console#L3)
-tells you how to use the program.
-
-Once setup, you'll be able to see the console. This is useful
-if you haven't installed one of these puppies before. (Would
-you be reading this if you were an expert at configuring Dell blades?)
 
 ### Configure Disks
 
@@ -388,18 +288,18 @@ You can configure the disks with racadm. In our case, we have one
 disk so it is easy.
 
 ```
-$ ra storage resetconfig:RAID.Integrated.1-1
-$ ra jobqueue create RAID.Integrated.1-1 -r pwrcycle -s TIME_NOW -e TIME_NA
+$ ra 1 storage resetconfig:RAID.Integrated.1-1
+$ ra 1 jobqueue create RAID.Integrated.1-1 -r pwrcycle -s TIME_NOW -e TIME_NA
 
 http://thornelabs.net/2014/09/03/reconfigure-a-dell-raid-perc-controller-through-the-dell-idrac-using-racadm.html
 
 This didn't work to fix the reset problem
 
 
-$ ra get storage.physicaldisk
+$ ra 1 get storage.physicaldisk
 Storage.physicaldisk.1 [Key=Disk.Bay.0:Enclosure.Internal.0-1:RAID.Integrated.1-1#PhysicalDisk]
-$ ra storage converttoraid:Disk.Bay.0:Enclosure.Internal.0-1:RAID.Integrated.1-1
-$ ra storage createvd:RAID.Integrated.1-1 -rl r0 -wp wt -rp nra -pdkey:Disk.Bay.0:Enclosure.Internal.0-1:RAID.Integrated.1-1
+$ ra 1 storage converttoraid:Disk.Bay.0:Enclosure.Internal.0-1:RAID.Integrated.1-1
+$ ra 1 storage createvd:RAID.Integrated.1-1 -rl r0 -wp wt -rp nra -pdkey:Disk.Bay.0:Enclosure.Internal.0-1:RAID.Integrated.1-1
 ```
 
 write through no read ahead
