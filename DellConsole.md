@@ -11,6 +11,11 @@ it's good in a panic, too.
 
 The best remote way to connect to m620s is via the Java Console.
 
+The [[ra command|iDRAC#ra-command]] is a convenient shell
+function to call idracadm7. We've also encapsulated all the m620 setup code
+in [idrac-m620-setup.sh](https://raw.githubusercontent.com/biviosoftware/utilities/master/bin/idrac-m620-setup.sh), which is a sequence of
+functions you can selectively execute, including `ra`.
+
 ### Java Console
 
 If you have an iDRAC Enterprise license, you can use VNC to connect
@@ -97,9 +102,6 @@ certificate-related errors.
 Object value modified successfully
 ```
 
-The [[ra command|iDRAC#ra-command]] is a convenient shell
-function.
-
 Unlike many other BIOS configuration options, this takes effect
 immediately. See
 [RACADM Command Line Reference Guide iDRAC7 (p278)](manuals/dell-drac7-command-line.pdf)
@@ -120,19 +122,25 @@ SerialComm=Off
 SerialPortAddress=Com1
 ```
 
-This might be how your SerialCommSettings are set by default. Just to
-be sure, these are all the racadm commands to set this up:
+This might be how your SerialCommSettings are set by default. We want
+to turn on console redirection. Just to
+be sure, we'll use all the possible
+racadm commands to set this up (in bash):
 
 ```bash
-$ ra 1 set BIOS.SerialCommSettings.ConTermType Vt100Vt220
-$ ra 1 set BIOS.SerialCommSettings.RedirAfterBoot Enabled
-$ ra 1 set BIOS.SerialCommSettings.SerialPortAddress Com1
-$ ra 1 set BIOS.SerialCommSettings.SerialComm OnConRedir
-$ ra 1 set BIOS.SerialCommSettings.FailSafeBaud 115200
+slot=1
+ra "$slot" set BIOS.SerialCommSettings.ConTermType Vt100Vt220
+ra "$slot" set BIOS.SerialCommSettings.RedirAfterBoot Enabled
+ra "$slot" set BIOS.SerialCommSettings.SerialPortAddress Com1
+ra "$slot" set BIOS.SerialCommSettings.SerialComm OnConRedir
+ra "$slot" set BIOS.SerialCommSettings.FailSafeBaud 115200
 ```
 
-The gotcha here is that you have to
-[commit the changes](http://jonamiki.com/2014/10/18/racadm-change-bios-settings-create-commit-job-reboot-and-apply)
-and reboot the computer to get the BIOS changes to stick.
+You need to commit the changes with a job:
 
-You need to learn how [[jobs work on the iDRAC|iDRAC#jobs]]
+```bash
+ra "$slot" jobqueue create BIOS.Setup.1-1 -r pwrcycle -s TIME_NOW -e TIME_NA
+```
+
+[[Learn jobs work on the iDRAC|iDRAC#jobs]] to see why this might
+not work the first time.

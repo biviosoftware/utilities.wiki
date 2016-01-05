@@ -166,10 +166,21 @@ password:
 ra() {
     local slot=$1
     shift
-    local ip=192.168.1.$((230 + $slot)
-    idracadm7 -r "$ip" -u root -p "$(cat somefile)" "$@" \
+    local ip=${RA_BASE_IP%.*}.$((${RA_BASE_IP##*.} + $slot))
+    local cmd=( $@ )
+    if [[ ${cmd[0]} = job ]]; then
+	cmd=( jobqueue create "${cmd[1]}" -r pwrcycle -s TIME_NOW -e TIME_NA )
+    fi
+    idracadm7 -r "$ip" -u root -p "$RA_PASSWORD" "${cmd[@]}" \
         | egrep -v '^(Security Alert: Certificate|Continuing execution. Use -S)'
 }
+```
+
+You have to set the two environment vars:
+
+```bash
+export RA_BASE_IP=129.168.1.232
+export RA_PASSWORD=$(cat somefile)
 ```
 
 ### Jobs
@@ -263,8 +274,6 @@ Percent Complete=[NA]
 
 #### Clearing the Job Queue
 
-This
-
 If you get into this state, you will have to
 [clear the jobqueue](http://blog.igics.com/2014/08/how-to-clear-all-jobs-on-dell-lifecycle.html)
 with:
@@ -275,42 +284,6 @@ $ sleep 120
 $ ra 1 racreset
 ```
 
-$ ra 1 jobqueue delete -i JID_CLEARALL_FORCE
-
-
 We don't have a console to see this problem, because the serial
-console hasn't been setup. However, you can use the Java console,
-which works pretty well.
-
-### Configure Disks
-
-You can configure the disks with racadm. In our case, we have one
-disk so it is easy.
-
-```
-$ ra 1 storage resetconfig:RAID.Integrated.1-1
-$ ra 1 jobqueue create RAID.Integrated.1-1 -r pwrcycle -s TIME_NOW -e TIME_NA
-
-http://thornelabs.net/2014/09/03/reconfigure-a-dell-raid-perc-controller-through-the-dell-idrac-using-racadm.html
-
-This didn't work to fix the reset problem
-
-
-$ ra 1 get storage.physicaldisk
-Storage.physicaldisk.1 [Key=Disk.Bay.0:Enclosure.Internal.0-1:RAID.Integrated.1-1#PhysicalDisk]
-$ ra 1 storage converttoraid:Disk.Bay.0:Enclosure.Internal.0-1:RAID.Integrated.1-1
-$ ra 1 storage createvd:RAID.Integrated.1-1 -rl r0 -wp wt -rp nra -pdkey:Disk.Bay.0:Enclosure.Internal.0-1:RAID.Integrated.1-1
-```
-
-write through no read ahead
-
-
-
-https://localhost:2004/start.html
-
-doesn't work remotely with idracadm7 but does work via ssh
-
-racadm raid get vdisks
-
-cant seem to configure disks when in unconfig state. The boot hangs
-asking to configure the disks. Strange.
+console hasn't been setup. However, you can use the
+[[Java console|DellConsole#java-console]] which works pretty well.
