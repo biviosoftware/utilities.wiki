@@ -41,5 +41,27 @@ what people recommend for SSDs).
 Wait a bit and verify that the vdisks have been created:
 
 ```bash
-$ ra 1 raid get vdisks
+$ ra 1 raid get vdisks -o
+Disk.Virtual.0:RAID.Integrated.1-1
+   Status                           = Ok
+   DeviceDescription                = Virtual Disk 0 on Integrated RAID Controller 1
+   Name                             = Virtual Disk 0
+   RollupStatus                     = Ok
+   State                            = Online
+   OperationalState                 = Not applicable
+   Layout                           = Raid-0
+   Size                             = 931.00 GB
+   SpanDepth                        = 1
+   AvailableProtocols               = SATA
+   MediaType                        = SSD
+   ReadPolicy                       = No Read Ahead
+   WritePolicy                      = Write Through
+   StripeSize                       = 64K
+   DiskCachePolicy                  = Enabled
+   BadBlocksFound                   = NO
+   Secured                          = NO
+   RemainingRedundancy              = 0
+   EnhancedCache                    = Not Applicable
+   T10PIStatus                      = Disabled
+   BlockSizeInBytes                 = 512
 ```
