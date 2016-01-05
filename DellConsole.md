@@ -97,7 +97,7 @@ certificate-related errors.
 Object value modified successfully
 ```
 
-The [[ra command|wiki/iDRAC#ra-command]] is a convenient shell
+The [[ra command|iDRAC#ra-command]] is a convenient shell
 function.
 
 Unlike many other BIOS configuration options, this takes effect

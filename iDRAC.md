@@ -23,7 +23,7 @@ time.
 Also, be prepared for "not founds" when you click on links
 on the Dell site. Download the PDF instead of trying to browse
 the docs. The manuals we use are located in
-[the manuals folder](manuals).
+the [[manuals folder|Manuals]] of this wiki. There's no way to list them.
 
 #### Basic Config
 

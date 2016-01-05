@@ -1,9 +1,4 @@
-* [[Bash]]
-* [[CentOS]]
-* [[Docker]]
-* [[Git]]
-* [[npm]]
-* [[Perl]]
-* [[Python3]]
-* [[Python for Perl Programmers]]
-* [[Vagrant]]
+### Stuff we have to deal with
+
+General Wiki for documentation on how to do things including
+all our [[Manuals]].
