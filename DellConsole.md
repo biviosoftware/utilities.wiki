@@ -45,7 +45,14 @@ Once setup, you'll be able to see the console. This is useful
 if you haven't installed one of these puppies before. (Would
 you be reading this if you were an expert at configuring Dell blades?)
 
-#### Serial over LAN (SOL) Console
+#### Java Console Gotchas
+
+* Don't turn on Single Cursor mode. It can completely take over your computer
+to the point where you have to hard reboot.
+* Soemtimes keystrokes no longer are sent to the DRAC. Not sure what's
+going on, but you have to reboot.
+
+### Serial over LAN (SOL) Console
 
 One of the things you want to be able to do is connect to the
 console port of the computer so you can configure the BIOS and
