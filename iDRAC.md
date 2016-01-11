@@ -287,3 +287,15 @@ $ ra 1 racreset
 We don't have a console to see this problem, because the serial
 console hasn't been setup. However, you can use the
 [[Java console|DellConsole#java-console]] which works pretty well.
+
+#### Web Interface
+
+For individual DRACs
+
+https://localhost:2008/start.html
+
+CMC:
+
+https://localhost:2000/cgi-bin/webcgi/main
+
+iDRAC communication goes through CMC
