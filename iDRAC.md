@@ -299,3 +299,5 @@ CMC:
 https://localhost:2000/cgi-bin/webcgi/main
 
 iDRAC communication goes through CMC
+
+Go through update images in i/
