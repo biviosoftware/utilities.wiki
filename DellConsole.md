@@ -52,6 +52,8 @@ to the point where you have to hard reboot.
 * Soemtimes keystrokes no longer are sent to the DRAC. Not sure what's
 going on, but you have to reboot.
 
+Dell has said that it is better to use Windows for the Java Console.
+
 ### Serial over LAN (SOL) Console
 
 One of the things you want to be able to do is connect to the
@@ -86,6 +88,10 @@ happening. You don't know if the machine is booted, hung in the
 boot, or whatever. SOL doesn't have the ability to retrieve history.
 It's still useful to have, especially when you aren't in a position
 to use a GUI so let's configure it.
+
+If you reboot the device, you can can get into the console so
+you might want to use both the Java and serial consoles side by side,
+since the Java console loses the ability to enter keystrokes.
 
 #### Configuring ipmitool (and SOL console)
 
