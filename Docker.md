@@ -103,7 +103,7 @@ New Password:
 
 Then as an order user:
 
-``bash
+```bash
 $ newgrp docker
 Password:
 ```
