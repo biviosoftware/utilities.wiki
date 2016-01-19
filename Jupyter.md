@@ -19,14 +19,15 @@ c.NotebookApp.open_browser=False
 c.NotebookApp.ip='*'
 c.NotebookApp.password=u'sha1:$sha'
 EOF
+mkdir jupyter
 exit
 exit
 docker commit jupyter radiasoft/jupyter
 docker rm -f jupyter
 ```
 
-Then run the container:
+Then run the container (with Synergia):
 
 ```bash
-docker run -u vagrant -d -p 8888:8888 -v /home/vagrant/tmp:/vagrant --name=jupyter radiasoft/jupyter /bin/bash -c '. ~/.bashrc; cd /vagrant; jupyter notebook'
+docker run -u vagrant -d -p 8888:8888 -v /home/vagrant:/vagrant --name=jupyter radiasoft/jupyter /bin/bash -c '. ~/.bashrc; cd ~/jupyter; synergia --ipython notebook
 ```
