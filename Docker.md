@@ -115,8 +115,9 @@ In order to properly setup shared volumes and network forwarding, you have to:
 ```bash
 groupadd -g 1000 vagrant
 useradd -u 1000 -g vagrant vagrant
-echo net.ipv4.ip_forward=1 >> /etc/sysctl.conf
-perl -pi.bak -e 's/^SELINUX=.*/SELINUX=disabled/' /etc/sysconfig/selinux
+chcon -Rt svirt_sandbox_file_t /home/vagrant
+echo net.ipv4.ip_forward=1 > /etc/sysctl.d/50-bivio-docker.conf
+echo NAME.bivio.biz > /etc/hostname
 reboot
 ```
 
