@@ -21,7 +21,9 @@ in CentOS 6 even though the file is there.
 
 If you are running CentOS 7 Atomic, modify `/etc/sysconfig/docker-network` to:
 
+```bash
 DOCKER_NETWORK_OPTIONS='--iptables=false'
+```
 
 This file is read by `/usr/lib/systemd/system/docker.service`.
 
@@ -37,10 +39,6 @@ sysctl -w net.ipv4.conf.all.forwarding=1
 It's unclear to me how bad this is, but it isn't good. We turn off
 ip forwarding by default in our `sysctl.conf`, and we turn off forwarding
 via iptables for extra measure.
-
-Docker normally modifies iptables, and that's a bad thing. It kind of depends
-on what you want to do, but you could turn this off after the docker
-daemon starts.
 
 ### Why does docker need forwarding?
 
@@ -62,7 +60,7 @@ However, you don't need to turn on `all.forwarding`. You can be specific:
 
 ```bash
 # sysctl -w net.ipv4.conf.eth0.forwarding=1
-# sysctl -w net.ipv4.conf.eth0.forwarding=1
+# sysctl -w net.ipv4.conf.docker0.forwarding=1
 # docker run -i --rm busybox nc -w 2 bivio.biz 80 < /dev/null
 #
 ```
@@ -70,8 +68,9 @@ However, you don't need to turn on `all.forwarding`. You can be specific:
 ### iptables masquerading
 
 When you turn off Docker's control of iptables, you have to
-turn on forwarding in iptables. Some people recommend this,
-but it is insufficient:
+turn on forwarding in iptables with masquerading.
+Some people recommend forwarding without masquerading,
+but the following is insufficient:
 
 ```bash
 -A FORWARD -i docker0 -o eth0 -j ACCEPT
@@ -79,9 +78,10 @@ but it is insufficient:
 ```
 
 You have to turn on masquerading, because `docker0` is on
-an unroutable network (usually `172.17.0.0/16`). The packets
-go out, but they have no way of getting back to your
-docker network.
+an unroutable network. Usually the Docker network is `172.17.0.0/16`, which
+the same for all hosts running Docker. This is why it is unroutable.
+The packets go out, but they have no way of getting back to your
+host's docker network.
 
 To setup masquerading from `docker0` to `eth0`, you have to:
 
