@@ -34,7 +34,7 @@ dnf -y install salt-minion
 # For some reason this is setup with open perms. Unnecessary
 chmod -R o-rwx /etc/salt
 mkdir /etc/salt/minion.d
-echo "master: " > /etc/salt/minion.d/master.conf
+echo "master: $MASTER" > /etc/salt/minion.d/master.conf
 systemctl enable salt-minion
 systemctl start salt-minion
 ```
