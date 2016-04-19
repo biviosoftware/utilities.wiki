@@ -2,7 +2,12 @@
 
 #### Install
 
-You need to install the minimal system
+You need to setup the following:
+
+* Network: Set IPv4 manually. Use 8.8.8.8 and 8.8.4.4 for DNS.
+* Time: Turn on network time
+* Software: Minimal install
+* Disk: Maybe need to reclaim space if machine was installed already. Use default install.x
 
 #### Salt
 
