@@ -4,10 +4,22 @@
 
 You need to setup the following:
 
-* Network: Set IPv4 manually. Use 8.8.8.8 and 8.8.4.4 for DNS.
+* Network: Set IPv4 manually. Use 8.8.8.8 and 8.8.4.4 for DNS. Set hostname.
 * Time: Turn on network time
 * Software: Minimal install
-* Disk: Maybe need to reclaim space if machine was installed already. Use default install.x
+* Disk: Maybe need to reclaim space if machine was installed already. Use default install.
+* Root: set password. Do not create any users.
+
+After the install, you'll need to destroy the `/home` logical volume:
+
+```bash
+unmount /home
+vi /etc/fstab
+# Remove /home line
+lvremove /dev/mapper/*-home
+```
+
+We don't use local space for /home.
 
 #### Salt
 
