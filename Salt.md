@@ -1,6 +1,31 @@
 ### Saltstack
 
-#### Issues
+I'm finding Salt to be a pain. For example, compare this:
+
+```yaml
+/etc/login.defs:
+  file.replace:
+    - pattern: "^#\\s*CREATE_HOME.*"
+    - repl: CREATE_HOME no
+```
+
+with
+
+```
+file_replace '^#\s*CREATE_HOME.*' 'CREATE_HOME no' /etc/login.defs
+```
+
+where you implement file_replace as follows:
+
+```bash
+file_replace() {
+    perl -pi -e "s{$1}{$2}" "$3"
+}
+```
+
+The [actual implementation](https://github.com/saltstack/salt/blob/eb6773823bd15188fc2592e7afaaa045572026f2/salt/states/file.py#L2747) of Salt's `file.replace` is substantially longer and more complex. The fact that the state module `file.py` is 5,020 lines of code indicates a real problem to me.
+
+#### Specific Issues
 
 * Unlike RPMs, when you remove a `file.managed`, you have to replace with `file.absent` so the file gets deleted the next time.
 * Like RPMs, there's no "undo edit". You have to code that yourself.
