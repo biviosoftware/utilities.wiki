@@ -20,3 +20,19 @@
     - mode: 750
 ```
 which should be `mkdir -m 750 -p /foo/bar`. These two commands are identical, because `-p` doesn't do anything (or fail) when the directory exists.
+* You need a "reactor" to initialize the minion properly. See [minion start reactor](https://docs.saltstack.com/en/latest/topics/reactor/index.html#minion-start-reactor)
+* systemd needs to be reloaded whenever a unit file changes so you have to write:
+```
+jupyterhub:
+  service.running:
+    - enable: True
+    # onchanges is subtle. It doesn't run the state if there are no changes.
+    # watch runs if there are changes OR if the watched state returns True
+    # (it acts like require in this case). We want the server to be
+    # running always when salt runs so it has to be watch.
+    - watch:
+      - file: {{ zz.host_config }}
+      - file: {{ zz.systemd_service }}
+      - cmd: jupyterhub-image
+```
+Understanding the difference between onchanges and watch is unclear. The doc say watch is deprecated in favor of onchanges, but that's not true. You wan this state to run even if there are no changes.
