@@ -4,3 +4,12 @@
 
 * Unlike RPMs, when you remove a `file.managed`, you have to replace with `file.absent` so the file gets deleted the next time.
 * Like RPMs, there's no "undo edit". You have to code that yourself.
+* service.running does not handle docker well. The container may start fine, but get an error later. service.running thinks everything is fine, but it isn't.
+* It remounts NFS partitions constantly. See saltstack/salt#18630
+* Setting user.present.creathome False is broken on Fedora in the stable release. Fixed in saltstack/salt#28726 but you have to modify /etc/login.defs in the stable release and what's on Fedora.
+* Passing `context` is painful unless you create a dictionary of values. See [jupyterhub/init.sls](https://github.com/biviosoftware/salt-conf/blob/7c55eeeff295ccde71a4cc5d35b5147fcfe4cf47/srv/salt/jupyterhub/init.sls#L5)
+* The pillars and grains are not updated automatically so you have to call saltutil.refresh_pillar AND saltutil.sync_all. Encapsulated this in [minion/init.sls](https://github.com/biviosoftware/salt-conf/blob/20570d3de26a887bbb0e7eef6d1ecb7d00a94615/srv/salt/minion/init.sls#L1)
+* Not clear what to do about building things like docker images on the client. When do you rebuild? Need to think about dependencies.
+* Syntax is far too long:
+```yaml
+```
