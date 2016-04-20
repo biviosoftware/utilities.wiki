@@ -12,4 +12,11 @@
 * Not clear what to do about building things like docker images on the client. When do you rebuild? Need to think about dependencies.
 * Syntax is far too long:
 ```yaml
+/foo/bar:
+  file.directory:
+    - makedirs: True
+    - user: root
+    - group: root
+    - mode: 750
 ```
+which should be `mkdir -m 750 -p /foo/bar`. These two commands are identical, because `-p` doesn't do anything (or fail) when the directory exists.
