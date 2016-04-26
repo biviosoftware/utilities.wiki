@@ -61,3 +61,120 @@ jupyterhub:
       - cmd: jupyterhub-image
 ```
 Understanding the difference between onchanges and watch is unclear. The doc say watch is deprecated in favor of onchanges, but that's not true. You wan this state to run even if there are no changes.
+
+* Naming is a huge issue, because there is no scoping. Including a state file is flat, that is, the names have no package prefix. It's like programming in C. [See a sample discussion](http://grokbase.com/t/gg/salt-users/151gq0f54n/state-namespace-and-hierarchy-best-practices)
+* failhard=True is not the default. If there's an error, other states continue
+* Undefined values do not result in an error, just empty in Jinja
+* Jinja syntax is ugly
+
+### Bash is better
+
+Here is a salt state to create users:
+
+```yaml
+# https://github.com/saltstack/salt/issues/28726
+# user.createhome False does not work without update-etc./etc/etc/login.defs
+users_login_defs:
+  file.replace:
+    - name: /etc/login.defs
+    - pattern: "^#\\s*CREATE_HOME.*"
+    - repl: CREATE_HOME no
+
+{% for name, uid  in pillar.users.iteritems() %}
+users_{{ name }}:
+  group.present:
+    - name: {{ name }}
+    - gid: {{ uid }}
+
+  user.present:
+    - name: {{ name }}
+    - uid: {{ uid }}
+    - gid: {{ uid }}
+    - createhome: False
+    - enforce_password: False
+
+  mount.mounted:
+    - name: /home/{{ name }}:
+    - device: /var/nfs/apa11/home/{{ name }}
+    - fstype: none
+    - opts: bind
+    - mkmnt: True
+{% endfor %}
+```
+
+The same thing in bash:
+
+```bash
+_user_home() {
+    [[ -d /home/$user ]] && return
+    mkdir -p /home/$user
+    mount -o bind -t nfs /var/nfs/apa11/home/$user /home/
+}
+
+_user_present() {
+    id $user >& /dev/null && return
+    groupadd -g $id $user
+    useradd -M -g $id -u $id $user
+    _user_home
+}
+for name in ${!pillar_users[@]}; do
+    uid=${pillar_users[$users]}
+    _user_present
+done
+```
+
+Note the lack of the `/etc/login.defs` hack to workaround
+[saltstack/salt#28726](https://github.com/saltstack/salt/issues/28726).
+This is a typical problem with Salt: working around bugs and/or
+misfeatures.
+
+Also note that the naming is clearer in the bash script. Salt
+pretends to be declarative, but it is imperative: states are
+executed in the order they are defined. In the above example,
+you'd have to put in `require` statements to ensure the order
+is written right.
+
+Some might argue that `_user_present` in Bash is not right,
+because it assumes it can create the group. That's true,
+but if there's a group by the name of the user then you've
+failed, and you want to stop.
+
+With Docker, we can buy into a single operating system, and
+the way it does business. This makes the need for portability
+across installs a non-issue. You either are a Red Hat or
+Debian/Ubuntu or CoreOS shop for your base operating system.
+
+#### States: Present and Absent
+
+Salt does not understand "undo". This is a serious problem.
+If you remove a user from the pillar.users list, you need to remove
+them from the system. Salt does not handle this automatically
+so you have to write an imperative script that checks for the
+existence of users. You can't do that declaratively, because
+you don't know the users on the system.
+
+In Bash, you could do this:
+
+```bash
+_user_remove_unknown() {
+    for home in /home/*; do
+        user=$(basename $home)
+        if [[ ! ${pillar_users[$user]} ]]; then
+            umount /home/$user
+            userdel -r $user
+        fi
+    done
+}
+```
+
+There's no way to write this in Salt YAML syntax.
+
+#### Salt as a remote execution model
+
+Salt is ultimately a remote execution model with a security layer.
+The Salt master can initiate (push) an update on a set of minions or
+minions can initiate (pull) the update. That's convenient.
+Salt controls what pillars a minion can see.
+
+Treating salt as a secure file server executing a library of
+files is useful, and probably the best approach.
