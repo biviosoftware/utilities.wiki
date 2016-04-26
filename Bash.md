@@ -1,75 +1,48 @@
 ### Bash
 
 Bash is available in all modern systems. Bash has also evolved with
-new syntax that fixs many of the word splitting and substitution problems.
+new syntax that fixes many of the word splitting and substitution problems.
 
-#### Compound command
-All modern systems have bash, which is a reasinably
+#### Dockerization
 
-http://www.gnu.org/software/bash/manual/html_node/Conditional-Constructs.html#index-_005b_005b
+Docker has turned Bash into a maintstream programming language. Bash is the
+only programming language available on all distros, even busybox. That
+means that Dockerfiles are essentially bash scripts. Entry points are
+bash scripts. And so on.
 
-http://www.gnu.org/software/bash/manual/html_node/Bash-Conditional-Expressions.html
+However people have not embraced bash. The Docker hub doesn't allow
+you to build from a bash script. It relies on a Dockerfile existing.
+This yields
+[very awkward Dockerfile/bash code](https://github.com/docker-library/postgres/blob/8e867c8ba0fc8fd347e43ae53ddeba8e67242a53/9.5/Dockerfile).
 
-# Show examples from code with links to the code
+Also, people don't understand how to use Bash well so they are
+using a mix of modern and old versions. Anything using Docker is
+building with a modern distro, which has Bash 4.2 or 4.3.
 
-Waffling on options. Opt for long options (--assumeyes instead of -y)
+Docker allows us to rely on modern bash.
 
-[[]]
+#### Modularization
 
-/dev/tcp
+C is still a popular programming language. There are no name spaces,
+and neither are there in Bash. That's ok. Just be disciplined as in
+C.
 
-$x if "0" need != 0 test
+Imports can then just use `source` (`.`).
 
-math
+#### Problems
 
-patterns
+Bug in unbound variables?
 
-if ! command
+```bash
+$ set -e
+$ set -u
+$ x=([y]=1)
+bash: y: unbound variable
+```
 
-builtins and adding builtins
+You can't even do this:
 
-
-#!/bin/sh
-cat > 1.sh <<EOF
-trap 'echo should not get here' EXIT
-. ./2.sh
-trap - EXIT
-echo OK
-EOF
-cat > 2.sh <<EOF
-dd of=/dev/null
-EOF
-cat 1.sh | bash -x
-
-Always use "if" form.  Too many shortcuts is complicated in bash ([[ foo ]] && d)
-
-Boolean always x= or x=1
-    is_running=
-    if [[ $VMState == running ]]; then
-        is_running=1
-    fi
-
-Could simplify with
-
-    not_running=${VMState#running}
-
-if ! [[ ]]; useful
-
-if (( ))
-
-loops
-always quote variables in cases where they might be word split. Just a good
-habit to stay into
-Use parameter s
-
-You can nest quotes in command subsitution like this:
-
-cd "$(dirname "$0")"
-
-Use of perl for complicated stuff is better:
-
-host_version=$(perl -e 'print((`VBoxManage --version` =~ /^([\d\.]+)/)[0])')
-
-set -e where possible; exception to "if" rule is "|| true"
-
-yum remove -y -q $rpms || true
+```bash
+$ x[y]=1
+bash: y: unbound variable
+```
