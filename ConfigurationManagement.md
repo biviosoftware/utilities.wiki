@@ -1,0 +1,134 @@
+### Configuration Management
+
+These are my (@robnagler) thoughts on configuration management as of today
+(4/27/16).
+
+#### History
+
+I've been working with configuration management systems since the early 80s,
+including distributed system deployment. My first major
+[devops](https://en.wikipedia.org/wiki/DevOps) implementation
+was the
+[V System](https://en.wikipedia.org/wiki/V_(operating_system))
+distribution system on the Stanford network in 1982 to 1983.
+Over the subsequent three decades, I fell into the role of
+devops engineer, which was often not my main job. It was very
+important for me to be effective in my role so that I didn't have
+to spend my days fixing our devops automation systems.
+
+I've learned a lot during my part-time devops career, including
+how important security is. The
+[rdist](http://linux.die.net/man/1/rdist) network I created
+was used during the
+[breakin of 1986](ftp://rtfm.mit.edu/pub/reid.txt). While
+it may be obvious now, security was not an issue back then.
+Also, the problem of securing software distribution
+networks
+[hasn't changed at all](https://docs.saltstack.com/en/latest/topics/hardening.html).
+
+I would also argue that the devops problem in general hasn't
+changed much. It's gotten a bit easier with tools like
+Docker (packaging) and Vagrant (testing), but not by much.
+
+
+[20130724](http://news.stanford.edu/news/2013/july/apparent-system-breach-072413.html)
+[20160412](http://www.stanforddaily.com/2016/04/12/university-employees-vulnerable-after-tax-data-breach/))
+
+Distributed systems management has been my job for de
+
+
+prerequisites (make)
+triggering events  (triggers)
+https://docs.chef.io/resource_common.html#notifications
+   before, delay, immediately
+dependening on events (dependencies "watch" salt)
+execute operation one time (make)
+data values: secret, not secret
+shared function
+
+make => salt state: declarative in YAML/Makefile, but recipe is imperative
+
+YAML is a side issue, because you need to know how to program, that's
+what devops is about.
+
+Make has the problem that dependencies are not limited
+
+Complexity is around stateful servers. Db upgrades may need all transactions
+to stop, which may need application level support so site stays up, or
+ideally have upgrades happen incrementally with server up. Major schema
+changes are tricky.
+
+Rolling updates need to happen when servers are freed up. This can
+be days in computational science.
+
+http://www.nersc.gov/events/nersc-scheduled-system-outages/
+
+inter-node dependencies not handled except by simple orchestration
+
+restarts need scheduling. You can't just restart JupyterHub, because all
+the Jupyter servers will need to be killed and restarted.
+
+Paul: dependencies in sirepo
+
+http://www.mattfischer.com/blog/?p=619
+WHAT DO OPERATORS DO ALL DAY?
+
+One of my first concerns that I expressed when interviewing for this
+job was that we’d have Openstack setup in a year and then we’d be
+done. That has been far from the truth. In reality, the life of an
+Openstack operator is always interesting. There’s no shortages of
+things to fix, things to improve, and things to learn, and that’s why
+I love it. Although each release of Openstack generally makes things
+easier and more robust, they also always add more features along the
+edges to keep us busy.
+
+dependencies are easy: once
+
+undo is hard and less necessary to do with docker around, but it
+needs to be coordinated. CoreOS & RH Atomic do not resolve this
+issue for the whole system, just for the OS. OS rollback is
+much less of an issue now that all apps are deployed with Docker.
+
+Building docker containers is CM. You need to know which versions
+are in the container and when to update them. Everything needs to be
+coordinated and managed for it to be reproducible. The building
+and distribution of containers needs to be coordinated with
+configuration changes (often).
+
+docker eliminates many issues, because it is "compile oriented"
+
+VMs increase flexibility, too, but are not a panacea. You don't
+want to constantly change IP addresses of backend services.
+
+Kubernetes doesn't manage long running tasks. It assumes processes
+are ephemeral, OLTP, not OLAP.
+
+Operating system updates (yum update) not solved with this,
+how do you version an operating system update(?)
+
+Internal package update dependencies. Trigger updates based on
+builds, but this needs to be coordinated across images and
+again need orchestration
+
+Specific updates: how do you know what operations to execute
+when a security update is required. You might not want to restart
+the entire system.
+
+Multi-tenancy: don't bring down all apps when one app needs
+updating. This comes down to what people are thinking about.
+
+Complexity in nubmer of apps, not necessily in horizontal scaling.
+For OLAP it's not typically used.
+
+Atomicity. Need to know that all updates are correct and to
+tag that as the current version to used by CM
+
+Continuous Deployment in OLAP doesn't work. You have to coordinate updates.
+
+Pipleline management: what's on alpha migrates to beta then to prod.
+The migration triggers have to be manual to prod, and probably to beta.
+
+Security of sensitive data like PWs.
+
+Completely automatic bootstrap is not that important, but if it's there,
+it needs to be coordinated with all the moving parts.
