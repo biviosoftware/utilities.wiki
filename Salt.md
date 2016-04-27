@@ -66,6 +66,7 @@ Understanding the difference between onchanges and watch is unclear. The doc say
 * failhard=True is not the default. If there's an error, other states continue
 * Undefined values do not result in an error, just empty in Jinja
 * Jinja syntax is ugly
+* Inter-node state dependencies do not exist. [Orchestration](https://docs.saltstack.com/en/latest/topics/tutorials/states_pt5.html) is an inadequate substitute.
 
 ### Bash is better
 
