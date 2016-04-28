@@ -3,7 +3,7 @@
 These are my (@robnagler) thoughts on configuration management as of today
 (4/27/16).
 
-#### History
+#### My History
 
 I've been working with configuration management systems since the early 80s,
 including distributed system deployment. My first major
@@ -26,15 +26,96 @@ Also, the problem of securing software distribution
 networks
 [hasn't changed at all](https://docs.saltstack.com/en/latest/topics/hardening.html).
 
-I would also argue that the devops problem in general hasn't
-changed much. It's gotten a bit easier with tools like
-Docker (packaging) and Vagrant (testing), but not by much.
+I should also note that Stanford is still having break-ins:
+[2013](http://news.stanford.edu/news/2013/july/apparent-system-breach-072413.html)
+and [2016](http://www.stanforddaily.com/2016/04/12/university-employees-vulnerable-after-tax-data-breach/).
+This too is an important part of the puzzle.
 
+#### Bivio's History
 
-[20130724](http://news.stanford.edu/news/2013/july/apparent-system-breach-072413.html)
-[20160412](http://www.stanforddaily.com/2016/04/12/university-employees-vulnerable-after-tax-data-breach/))
+Bivio has relied on devops automation for 17 years. We have assumed Red Hat/CentOS as
+our base operating system. Our devops is driven by several modules in
+[BOP](https://github.com/biviosoftware/perl-Bivio):
 
-Distributed systems management has been my job for de
+* [HTTPConf](https://github.com/biviosoftware/perl-Bivio/blob/master/Util/HTTPConf.pm) generates multi-tenant Apache proxy and middle tier config
+* [LinuxConfig](https://github.com/biviosoftware/perl-Bivio/blob/master/Util/LinuxConfig.pm) provides configuration editors
+* [NamedConf](https://github.com/biviosoftware/perl-Bivio/blob/master/Util/NamedConf.pm) creates Bind config
+* [NetConf](https://github.com/biviosoftware/perl-Bivio/blob/master/Util/NetConf.pm) creates ifconfig files
+* [Release](https://github.com/biviosoftware/perl-Bivio/blob/master/Util/Release.pm): build and distribute RPMs using a preprocessor to promote sharing between RPMs
+
+Some negatives:
+
+* Push is not supported
+* RPMs must be built before config can be deployed
+* Acceptance testing is based on application level tests
+* Many of the edits have been ad hoc in the RPMs themselves
+* Some config is declarative, and others are imperative
+* Getting an overview is difficult
+
+#### Goals
+
+While Bivio started out running OLTP systems, we are now focusing on computational
+science, which are OLAP systems. Computational jobs can run for days. We also
+are running 3rd party applications/codes.
+
+Most modern configuration management (CM) assumes services can be
+restarted at any time. This greatly simplifies things, but it doesn't
+work in our case.
+
+We are relying on Docker to distribute all our applications. This allows
+for greater flexibility on system configuration. For example, if an application
+needs to run periodic (cron) jobs, it can install cron in a container. There's
+no need to maintain a centralized cron job. Even the CM client could be
+run from a (privileged) container.
+
+We aren't running many nodes, and the nodes are heterogeneous. Entire OLAP
+clusters must be homogeneous. We also will eventually want to run arbitrary
+customer code on our clusters, just like supercomputer centers do. We won't
+be able to vet the code. We can require it to be compiled in a Docker image,
+however.
+
+Our goals are therefore rather different than webapp environments. Here's
+the list:
+
+* Pull or push
+* Deferred updates for busy nodes
+* Atomic updates for clusters
+* Authoritative management (master imposes state on nodes)
+* Staging: dev, alpha, beta, prod
+* Continuous deployment to alpha and beta
+* Staging of OS updates on our schedule
+* Declarative CM state with modular extensions
+* Automatic bootstrap (PXE)
+* Fedora
+
+Some of this is not required today.
+
+#### Implementation
+
+[[Salt]] is an excellent remote execution engine. It also manages CM state securely.
+What it doesn't do well is authorative management. There is no easy "undo" of
+all operations. It doesn't handle deferred udpates. Updates are "atomic enough"
+for clusters, because you can target machines, and the clients do all the work.
+
+One solution is to build authoritative Salt modules instead of relying on
+Salt's module. These modules could be fairly simple, because we can make
+many assumptions, e.g. Red Hat.
+
+Another solution would be to implement a Bash-based configuration structure
+on top of Salt. This is discussed in [[Salt]]. In many cases, Bash maps more
+closely to command execution than Python. We could try a hybrid approach.
+
+Deferred updates are not necessary today. Salt (nor any other CM) supports
+this afaik. We will have to build something on top of the CM to handle this case.
+
+Continuous deployment has to be built on top of the CM.
+
+CM staging is unclear.
+
+We could use [Copr](https://copr.fedorainfracloud.org/) to automate bootstrap
+and staged OS updates.
+
+******************************************
 
 
 prerequisites (make)
@@ -81,6 +162,14 @@ things to fix, things to improve, and things to learn, and that’s why
 I love it. Although each release of Openstack generally makes things
 easier and more robust, they also always add more features along the
 edges to keep us busy.
+
+major release syndrome; seamless system upgrades
+
+quiescence
+
+deterministic: eventual consistency is not sufficient
+
+idempotent (other): only necessary changes
 
 dependencies are easy: once
 
