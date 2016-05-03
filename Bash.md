@@ -46,3 +46,7 @@ You can't even do this:
 $ x[y]=1
 bash: y: unbound variable
 ```
+
+#### Useful Links
+
+http://mywiki.wooledge.org/BashPitfalls
