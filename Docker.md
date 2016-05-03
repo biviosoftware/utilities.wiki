@@ -169,3 +169,9 @@ perl -pi.bak -e '/^OPT/ && s/(?<=enabled)/=false/'  /etc/sysconfig/docker
 perl -pi.bak -e "/^DOCK/ && s/=/='-s overlay'/"  /etc/sysconfig/docker-storage
 systemctl start docker
 ```
+#### VOLUME in existing images
+
+VOLUME on a build in an base image can't be cleared via the Dockerfile
+or anything else it seems. Even if the volume is not mounted (VOLUME [/foo, ""])
+it keeps that directory busy so you can't do anything with it. Noticed
+this on the postgresql data VOLUME.
