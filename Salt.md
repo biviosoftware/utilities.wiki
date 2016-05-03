@@ -179,3 +179,21 @@ Salt controls what pillars a minion can see.
 
 Treating salt as a secure file server executing a library of
 files is useful, and probably the best approach.
+
+#### Debugging
+
+##### State 'bivio.docker_image' was not found in SLS 'test'
+
+```text
+          ID: postgresql_image
+    Function: bivio.docker_image
+      Result: False
+     Comment: State 'bivio.docker_image' was not found in SLS 'test'
+              Reason: 'bivio.docker_image' is not available.
+     Started:
+    Duration:
+     Changes:
+```
+
+Failed to load the module `bivio`. There's a syntax error, but Salt won't tell
+you.
