@@ -180,6 +180,14 @@ Salt controls what pillars a minion can see.
 Treating salt as a secure file server executing a library of
 files is useful, and probably the best approach.
 
+#### mod_init
+
+mod_init is a halfway state. There's no `__env__` so you can't, say
+call `file.managed`, because it tries to pass `saltenv=__env__`.
+
+You do get the `low` as an argument which is the same as `__lowstate__`
+global.
+
 #### Debugging
 
 ##### State 'bivio.docker_image' was not found in SLS 'test'
@@ -196,4 +204,8 @@ files is useful, and probably the best approach.
 ```
 
 Failed to load the module `bivio`. There's a syntax error, but Salt won't tell
-you.
+you. You have to run:
+
+```bash
+python <state>.py
+```
