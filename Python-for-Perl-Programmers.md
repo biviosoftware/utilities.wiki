@@ -231,13 +231,13 @@ DISTUTILS_DEBUG=1 python setup.py install
 
 ### Duck Typing: Maps vs Sequences
 
-One of the most important aspects of dynamic languages is "duck typing": being able to ask questions 
+One of the most important aspects of dynamic languages is "duck typing": being able to ask questions
 about an object to determine if it implements a defined interface (collection of methods). Python excels
 in this regard, but one thing I can't figure out how to do is distinguish between a sequence and a map.
 
 Both maps (`dict`, etc.) and sequences (`str`, `list`, etc.) implement `__getitem__` and `__iter__`, but
 they behave differently.  `dict` returns keys from iterators and sequences return values. This is significant
-if you want to implement an generic initializer for a mapping type 
+if you want to implement an generic initializer for a mapping type
 [see `pykern.pknamespace`] (https://github.com/radiasoft/pykern/blob/master/pykern/pknamespace.py).
 
 Consider this:
@@ -251,8 +251,8 @@ class M(object):
 ```
 
 This works, for example, if you pass in an empty sequence, because the iterator returns empty. However,
-it fails with a non-zero sequence, e.g. M(['a']) with a `TypeError` because the iterator is returning 
-the values of the sequence so they can't be passed to `__getitem__`. 
+it fails with a non-zero sequence, e.g. M(['a']) with a `TypeError` because the iterator is returning
+the values of the sequence so they can't be passed to `__getitem__`.
 
 You don't want to hardwire the test for `dict`, because the initializer (`values`) can be any mapping
 type as long as it implements `__iter__` and `__getitem__`.
@@ -286,7 +286,7 @@ PYCHECK( PyList_Type.tp_print((PyObject *)sys_path, stdout, 0) );
 
 ### Running Python Code
 
-In [PyKern](http://pykern.org), [configuration files](http://pykern.readthedocs.org/en/latest/pykern.html#config-files) 
+In [PyKern](http://pykern.org), [configuration files](http://pykern.readthedocs.org/en/latest/pykern.html#config-files)
 are python modules. In order to parse these files, we would want to use `execfile` but that has been deprecated
 in Python 3, and it is [generally considered harmful](http://stackoverflow.com/questions/1933451/why-should-exec-and-eval-be-avoided) to use eval.
 
@@ -296,23 +296,35 @@ with 10 year-old legacy code that relied on YAML for configuration files. Someti
 you just want to write code. That's what we've found so that's how [pkconfig](https://github.com/radiasoft/pykern/blob/master/pykern/pkconfig.py) came about.
 
 However, it turns out that there's no easy way to import a Python file as a module. You can
-use 
+use
 [runpy](https://docs.python.org/2/library/runpy.html)
-or 
-[equivalent recipes](http://stackoverflow.com/a/13657112/3075806), 
-but they don't return a module object, which is what `pkconfig` needs to 
-select the appropriate 
+or
+[equivalent recipes](http://stackoverflow.com/a/13657112/3075806),
+but they don't return a module object, which is what `pkconfig` needs to
+select the appropriate
 [channel configuration](http://pykern.readthedocs.org/en/latest/pykern.html#channel-files)
 at run-time.
 
-That's why we wrote 
+That's why we wrote
 [pkrunpy](https://github.com/radiasoft/pykern/blob/master/pykern/pkrunpy.py),
 which does the right thing.
 
 
+### os.path.join
 
+`os.path.join` is different `File::Spec::join` (catfile):
 
+```perl
+use File::Spec
+File::Spec->join('/a', '/b') == '/a//b' || die;
+```
 
+whereas `os.path.join` does:
 
+```python
+import os.path
+assert os.path.join('/a', '/b') == '/b'
+```
 
-
+"[[os.path.join] joins one or more path components intelligently.](https://docs.python.org/2/library/os.path.html#os.path.join)",
+which means: "If a component is an absolute path, all previous components are thrown away and joining continues from the absolute path component."
