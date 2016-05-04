@@ -115,6 +115,20 @@ CM staging is unclear.
 We could use [Copr](https://copr.fedorainfracloud.org/) to automate bootstrap
 and staged OS updates.
 
+
+Deleting: Every state could output a state file to run that would reverse the
+operation of the state that was run. Perhaps this could be an sh file. If the
+state runs again and outputs the same file, it does nothing. If however, the
+state run does not create the file (old timestamp) it would be run to delete
+the state. The name of the file would have to be something relative to object
+being created. Perhaps it is one object per file, e.g. docker.jupyterhub..sh
+would be the name of the service being installed. Need dependencies on the files..
+so that needs to carry through.
+Could use reactor to catch the event a job (state.apply/highstate) was run. This
+would then run a cleanup job on the minion that would remove
+
+
+
 ******************************************
 
 
