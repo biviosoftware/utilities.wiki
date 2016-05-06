@@ -175,3 +175,18 @@ VOLUME on a build in an base image can't be cleared via the Dockerfile
 or anything else it seems. Even if the volume is not mounted (VOLUME [/foo, ""])
 it keeps that directory busy so you can't do anything with it. Noticed
 this on the postgresql data VOLUME.
+
+#### Docker Disk Space
+
+Docker doesn't manage disk space on the loopback device (used by VirtualBox installs).
+The devicemapper just keeps on eating space in /var/lib/docker. The only
+thing to do is clear out your entire docker installation and restart:
+
+```bash
+systemctl stop docker
+rm -rf /var/lib/docker
+systemctl start docker
+```
+
+There is a `dm:trim-pool` and `dm:resize`, but I can't figure out how to run it.
+There's scant information out there about devicemapper subcommands.
