@@ -322,9 +322,31 @@ File::Spec->join('/a', '/b') == '/a//b' || die;
 whereas `os.path.join` does:
 
 ```python
-import os.path
-assert os.path.join('/a', '/b') == '/b'
+>>> import os.path
+>> os.path.join('/a', '/b')
+'/b'
 ```
 
 "[[os.path.join] joins one or more path components intelligently.](https://docs.python.org/2/library/os.path.html#os.path.join)",
 which means: "If a component is an absolute path, all previous components are thrown away and joining continues from the absolute path component."
+
+### reverse()
+
+Python's `list.reverse` is destructive, but there's a trick you can use to implement
+a non-destructive reverse, e.g.
+
+```python
+>>> range(3)[::-1]
+[2, 1, 0]
+```
+
+The third slice argument is an
+[Extended Slice](https://docs.python.org/2.3/whatsnew/section-slices.html),
+which allows some pretty interesting operations by value, e.g.
+
+```python
+>>> range(8)[::2]
+[0, 2, 4, 6]
+>>> range(8)[1::2]
+[1, 3, 5, 7]
+```
