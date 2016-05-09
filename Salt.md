@@ -240,3 +240,38 @@ No minions matched the target. No command was sent, no jid was assigned.
 No minions matched the target. No command was sent, no jid was assigned.
 Key for minion v3 deleted.
 ```
+
+#### Undo
+
+Need an inventory of actual changes ("pchanges" in Salt's terminology)
+that can be undone, e.g. creating a directory can be undone, but
+"system daemon-reload" cannot be undone.
+Every highstate, we indicate all changes that would be done if this
+were a fresh install. If there are new operations that actually had pchanges,
+ones not already in the db, those changes are added to the db, in the
+order they need to be done. For example, if there's a new keyfile for
+a service, it would have to appear before the service was started that
+way when you undo, you don't remove the keyfile before you stop the service.
+All operations probably have to be expressed as idempotent shell operations
+that can be reversed. eg. mkdir /foo/bar, and not mkdir -p /foo/bar, because
+we don't know that /foo already exists.
+
+The question of data is important. It will not be remove unless there
+is an indication that it can be removed. There might be a need to backup
+the objects before they are removed. Consider /var/lib/postgresql/data.
+This can be the remove sequence:
+
+```bash
+systemctl stop postgresql
+docker rm -f postgresql
+backup /var/lib/postgresql/data
+rm -rf /var/lib/postgresql/data
+```
+
+backup may be large so where does it go?
+   maybe just mv /var/lib/postgresql/data /var/lib/postgresql/data-20160509-bivio-salt-bkp
+   This is "removed"
+We make sure the archive happens before removing. With databases,
+you would want to execute an actual backup.
+
+Most other applications it doesn't matter.
