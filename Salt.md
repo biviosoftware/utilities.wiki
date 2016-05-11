@@ -241,6 +241,18 @@ No minions matched the target. No command was sent, no jid was assigned.
 Key for minion v3 deleted.
 ```
 
+##### Process <class 'salt.master.Maintenance'> (20931) died with exit status None, restarting...
+
+This is likely a permission issue. Check /etc/salt/pki permissions
+in the container.
+
+```text
+2016-05-11 02:02:07,031 [salt.config      ][INFO    ][20931] Found minion id from generate_minion_id(): salt-master
+2016-05-11 02:02:07,141 [salt.utils.process][INFO    ][35] Process <class 'salt.master.Maintenance'> (20931) died with exit status None, restarting...
+```
+
+
+
 #### Undo
 
 Need an inventory of actual changes ("pchanges" in Salt's terminology)
