@@ -251,7 +251,13 @@ in the container.
 2016-05-11 02:02:07,141 [salt.utils.process][INFO    ][35] Process <class 'salt.master.Maintenance'> (20931) died with exit status None, restarting...
 ```
 
+##### Pillar file names cannot contain '.'
 
+SLS files cannot have `.` in them. It took a while to debug.
+Nothing works, and there isn't
+an error output, just `foo.bar` not found.
+It's referenced in the [documentation on includes](https://docs.saltstack.com/en/latest/ref/states/include.html). A `.` indicates a `/` in the
+include mechansim.
 
 #### Undo
 
