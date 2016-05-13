@@ -92,21 +92,29 @@ Some of this is not required today.
 
 #### Implementation
 
-[[Salt]] is an excellent remote execution engine. It also manages CM state securely.
-What it doesn't do well is authorative management. There is no easy "undo" of
-all operations. It doesn't handle deferred udpates. Updates are "atomic enough"
-for clusters, because you can target machines, and the clients do all the work.
+[[Salt]] is an excellent remote execution engine. It also manages CM
+state securely.  What it doesn't do well is authorative
+management. There is no easy "undo" of all (or any) operations. It
+doesn't handle deferred udpates.  Updates are "atomic enough" for
+clusters, because you can target machines, and the clients do all the
+work.
 
-One solution is to build authoritative Salt modules instead of relying on
-Salt's module. These modules could be fairly simple, because we can make
-many assumptions, e.g. Red Hat.
+Another big problem with authoritative management is that
+the configuration selectors are too complicated and
+more importantly insecure. According to the last SaltStack FAQ entry,
+you [can't trust Grains and instead you should
+use the Minion ID](https://docs.saltstack.com/en/latest/faq.html#faq-grain-security).
+This subtle design flaw is critically important to the overall
+architecture.
 
-Another solution would be to implement a Bash-based configuration structure
-on top of Salt. This is discussed in [[Salt]]. In many cases, Bash maps more
-closely to command execution than Python. We could try a hybrid approach.
+See [our Salt configuration](https://github.com/biviosoftware/salt-conf)
+for more details
+
+....GIBBERISH FOLLOWS....
 
 Deferred updates are not necessary today. Salt (nor any other CM) supports
 this afaik. We will have to build something on top of the CM to handle this case.
+
 
 Continuous deployment has to be built on top of the CM.
 
@@ -129,7 +137,6 @@ would then run a cleanup job on the minion that would remove
 
 
 
-******************************************
 
 
 prerequisites (make)

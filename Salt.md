@@ -25,6 +25,51 @@ file_replace() {
 
 The [actual implementation](https://github.com/saltstack/salt/blob/eb6773823bd15188fc2592e7afaaa045572026f2/salt/states/file.py#L2747) of Salt's `file.replace` is substantially longer and more complex. The fact that the state module `file.py` is 5,020 lines of code indicates a real problem to me.
 
+### Grains are a Diversion, use Pillars
+
+[[Salt]] is an excellent remote execution engine. It also manages CM
+state securely, but only if you use Pillars, not Grains, and if you
+wrap states to manage.
+
+One thing it doesn't do well is authorative configuration management.
+There is no easy "undo" of all (or any) operations. It
+doesn't handle deferred udpates.  Updates are "atomic enough" for
+clusters, because you can target machines, and the clients do all the
+work.
+
+The configuration selectors are too complicated and
+more importantly insecure. According to the *last* SaltStack FAQ entry,
+you [can't trust Grains and instead you should
+use the Minion ID](https://docs.saltstack.com/en/latest/faq.html#faq-grain-security).
+This subtle design flaw is critically important to the overall
+architecture.
+
+The documentation indicates strongly that you should use Grains for
+configuration selection. However, you can't actually modify them
+in a practical way, unlike the Pillar (Pillars?). It's a bit like
+using ID's in HTML vs classes for CSS selectors. The former seem
+easy at first, but then you learn that an ID must be globally unique
+on the page, which eliminates their utility for easy selection. Rather,
+you should use classes for everything. The same thing with Salt: you should
+use the Pillar for everything.
+
+
+#### Not Fail Fast
+
+Salt is not fail fast. You can set `failhard: true` in the master
+and minion configuration, but this doesn't do much. The philosophy
+is to keep going in the event of errors. For example,
+[pillar.stack keeps going](https://github.com/saltstack/salt/blob/c083572c097aef7ba178c97c5202e758617824c0/salt/pillar/stack.py#L419)
+when it can't load a file. The Salt API doesn't use "failhard"
+except in the case that a state fails. However, there's no way
+to communicate External Pillar failures except by raising
+exceptions, which module writers don't seem to do much.
+
+While you might end up with a half configured machine if you
+fail fast, you will end up with an incorrectly configured machine
+if you continue after errors. This is a major issue, and one
+which you have to be careful to work around.
+
 #### Specific Issues
 
 * Unlike RPMs, when you remove a `file.managed`, you have to replace with `file.absent` so the file gets deleted the next time.
@@ -188,6 +233,10 @@ call `file.managed`, because it tries to pass `saltenv=__env__`.
 
 You do get the `low` as an argument which is the same as `__lowstate__`
 global.
+
+We wrap all states with an init so instead, we just check
+a global variable to detect if the module needs to be
+initialized.
 
 #### Debugging
 
