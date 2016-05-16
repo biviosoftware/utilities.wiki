@@ -240,6 +240,12 @@ initialized.
 
 #### Debugging
 
+##### Listing files on master
+
+```bash
+salt-call cp.list_master
+```
+
 ##### State 'bivio.docker_image' was not found in SLS 'test'
 
 ```text
