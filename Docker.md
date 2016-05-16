@@ -190,3 +190,9 @@ systemctl start docker
 
 There is a `dm:trim-pool` and `dm:resize`, but I can't figure out how to run it.
 There's scant information out there about devicemapper subcommands.
+
+#### Docker Image Names
+
+When you have two images `docker.io/repo/name` and `repo/name`, the second one
+will be chosen for operations. This can be confusing when you are debugging
+an image and creating local commits.
